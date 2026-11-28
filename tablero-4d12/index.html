@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Junta consultiva 4 de diciembre · Moderador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Tablero de conducción: tres vistas (guion, votación, enlaces). En pantalla ancha el guion son tres columnas, una por tramo de la jornada, y marca el bloque en curso. */
+:root{
+  --fondo:#f6f8fa; --papel:#ffffff; --tinta:#16242f; --tenue:#5a6b78; --linea:#d5dee6;
+  --marino:#123651; --azul:#18649d; --bruma:#e3ecf4; --ambar:#b96a0c; --ambar-suave:#fbf0df; --alerta:#a3261f; --alerta-suave:#fbe9e7;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --cuerpo:"Public Sans",Arial,Helvetica,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --fondo:#0e1820; --papel:#15222d; --tinta:#e6edf2; --tenue:#9fb0bd; --linea:#2a3b48;
+  --marino:#9cc4e4; --azul:#7db6e0; --bruma:#1c2e3c; --ambar:#f0b35c; --ambar-suave:#2c2414; --alerta:#ff9a90; --alerta-suave:#33191a; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --fondo:#0e1820; --papel:#15222d; --tinta:#e6edf2; --tenue:#9fb0bd; --linea:#2a3b48;
+  --marino:#9cc4e4; --azul:#7db6e0; --bruma:#1c2e3c; --ambar:#f0b35c; --ambar-suave:#2c2414; --alerta:#ff9a90; --alerta-suave:#33191a; color-scheme:dark; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font-family:var(--cuerpo);font-size:16px;line-height:1.5}
+.cinta{background:#123651;color:#fff;border-bottom:4px solid #e0902a}
+.cinta .in{max-width:1560px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.cinta b{font-family:var(--display);letter-spacing:.02em}
+#reloj{font-family:var(--display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+nav{max-width:1560px;margin:0 auto;padding:14px 20px 0;display:flex;gap:8px;flex-wrap:wrap}
+nav a{font-weight:600;padding:8px 14px;border-radius:5px;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);text-decoration:none}
+nav a[aria-current="page"]{background:#123651;color:#fff;border-color:#123651}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e0902a;outline-offset:2px}
+main{max-width:1560px;margin:0 auto;padding:20px 20px 60px}
+h1{font-family:var(--display);font-size:28px;margin:0 0 6px;color:var(--marino);text-wrap:balance}
+h2{font-family:var(--display);font-size:20px;margin:26px 0 10px;color:var(--marino)}
+p{margin:0 0 10px;max-width:70ch}
+.tenue{color:var(--tenue);font-size:14.5px}
+.reglas{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:14px 0 6px;padding:0;list-style:none}
+.reglas li{background:var(--alerta-suave);border-left:4px solid var(--alerta);padding:10px 12px;border-radius:0 5px 5px 0;font-size:14.5px}
+.bloque{display:grid;grid-template-columns:118px 1fr;gap:0 16px;background:var(--papel);border:1px solid var(--linea);border-left:5px solid var(--linea);border-radius:5px;padding:12px 14px;margin-bottom:8px}
+.bloque.ahora{border-left-color:#e0902a;box-shadow:0 0 0 2px #e0902a55}
+.bloque.pasado{opacity:.55}
+.bloque .hora{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;color:var(--azul)}
+.bloque .min{display:block;font-family:var(--cuerpo);font-weight:400;font-size:13px;color:var(--tenue)}
+.bloque h3{font-family:var(--display);font-weight:500;font-size:17px;margin:0 0 4px}
+.bloque p{margin:0 0 6px;font-size:15px}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px;margin:0 6px 4px 0;background:var(--bruma);color:var(--tinta)}
+.chip.no{background:var(--alerta-suave);color:var(--alerta)}
+.chip.voto{background:var(--ambar-suave);color:var(--ambar)}
+.sonda{border-left:3px solid var(--azul);padding:4px 0 4px 10px;margin-top:6px;font-size:14.5px}
+.sonda b{color:var(--azul)}
+.estado{display:none;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ambar)}
+.bloque.ahora .estado{display:block}
+@media (max-width:560px){.bloque{grid-template-columns:1fr}}
+.panel{background:var(--papel);border:1px solid var(--linea);border-radius:6px;padding:16px;margin-bottom:14px}
+.fila{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.fila label{font-family:var(--display);font-weight:700;color:var(--azul);font-size:18px;text-align:center}
+input[type=text],select{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--linea);border-radius:4px;background:var(--fondo);color:var(--tinta)}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:5px;border:1px solid #123651;background:#123651;color:#fff;cursor:pointer}
+button.sec{background:var(--papel);color:var(--tinta);border-color:var(--linea)}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dos{display:grid;gap:14px;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);align-items:start}
+@media (max-width:760px){.dos{grid-template-columns:1fr}}
+#qr{background:#fff;padding:10px;border-radius:6px;display:inline-block;min-width:180px;min-height:180px}
+#qr img,#qr canvas{display:block}
+.proy{position:fixed;inset:0;background:#0d2233;color:#fff;z-index:20;display:none;flex-direction:column;padding:4vh 5vw;overflow:auto}
+.proy.on{display:flex}
+.proy h2{color:#fff;font-size:clamp(24px,3.6vw,48px);margin:0 0 .3em}
+.proy .sub{color:#c2d2e2;font-size:clamp(15px,1.6vw,22px);margin-bottom:2vh}
+.proy ol{list-style:none;margin:0;padding:0;display:grid;gap:1.2vh;flex:1}
+.proy li{display:grid;grid-template-columns:1.6em 1fr;gap:.6em;align-items:baseline;font-size:clamp(18px,2.6vw,38px);line-height:1.2;border-bottom:1px solid #ffffff22;padding-bottom:1vh}
+.proy li b{font-family:var(--display);color:#f0b35c}
+.proy .pie{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:2vh;color:#c2d2e2;font-size:clamp(14px,1.4vw,20px)}
+.proy button{background:#ffffff18;border-color:#ffffff44}
+.enlaces{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));list-style:none;padding:0;margin:0}
+.enlaces a,.enlaces span.pend{display:block;background:var(--papel);border:1px solid var(--linea);border-radius:5px;padding:12px 14px;text-decoration:none;color:var(--tinta)}
+.enlaces a strong{color:var(--azul)}
+.enlaces span.pend{border-style:dashed;color:var(--tenue)}
+.enlaces small{display:block;color:var(--tenue);font-size:13.5px}
+section[hidden]{display:none}
+.tramos{display:grid;gap:18px;grid-template-columns:1fr;align-items:start}
+.tramo h2{margin-top:10px;position:sticky;top:0;background:var(--fondo);padding:6px 0;z-index:1}
+details.fuentes{margin-top:18px}
+details.fuentes>summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:18px;color:var(--marino);padding:10px 0}
+details.fuentes .panel p{max-width:none}
+@media (min-width:1180px){
+  .tramos{grid-template-columns:1.2fr .8fr 1.2fr}
+  .tramo .bloque{grid-template-columns:1fr;gap:4px}
+  .tramo .bloque .hora{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .tramo .bloque .min{display:inline}
+  .reglas{grid-template-columns:repeat(6,1fr)}
+  .reglas li{font-size:13.5px}
+  details.fuentes .panel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+  details.fuentes .panel p{margin:0!important}
+}
+</style>
+</head>
+<body>
+<div class="cinta"><div class="in"><b>Junta consultiva · Tablero del moderador</b><span id="reloj" aria-live="off">--:--</span></div></div>
+<nav aria-label="Vistas">
+  <a href="#guion" data-v="guion">Guion</a>
+  <a href="#votacion" data-v="votacion">Votación</a>
+  <a href="#enlaces" data-v="enlaces">Enlaces</a>
+</nav>
+<main>
+  <section id="v-guion">
+    <h1>Guion de la jornada</h1>
+    <p class="tenue">Viernes 4 de diciembre de 2026, Bogotá. El bloque en curso se marca solo según la hora de este equipo.</p>
+    <ul class="reglas">
+      <li><strong>Bloques 1 a 4 sin datos.</strong> Ninguna cifra ni evidencia antes de la presentación.</li>
+      <li><strong>Las hipótesis de trabajo del patrocinador no se comunican a los panelistas.</strong> Las preguntas y votaciones se utilizan para explorar de manera independiente las perspectivas, acuerdos y divergencias del grupo.</li>
+      <li><strong>Precios, nunca en sala.</strong></li>
+      <li><strong>Evidencia:</strong> solo la presentación aprobada, hecha con el material del patrocinador y los estudios pivotales. Datos de SISPRO, sí; modelos de población del equipo, no.</li>
+      <li><strong>Sin grabación.</strong> Lo que el relator no captura, no queda.</li>
+      <li><strong>Evento adverso mencionado:</strong> avisar al coordinador al cierre del bloque.</li>
+    </ul>
+    <div class="tramos">
+      <div class="tramo"><h2>Mesa Medical</h2><div id="lista-m"></div></div>
+      <div class="tramo"><h2>Bloque puente</h2><div id="lista-p"></div></div>
+      <div class="tramo"><h2>Mesa Acceso</h2><div id="lista-a"></div></div>
+    </div>
+    <details class="fuentes" open><summary>Fuentes de las cifras que menciona el moderador</summary>
+    <div class="panel">
+      <p><strong>Formulaciones de liraglutida por perfil profesional.</strong> Fuente: MIPRES, cubo CU_MiPres de SISPRO (Ministerio de Salud y Protección Social). Unidad: prescripciones. Población y filtros: prescripciones de liraglutida con diagnóstico E66, principal o relacionado, en adultos de 18 a 64 años; periodo 2017 a 2024, cifra citada de 2024. Denominador: 89.773 prescripciones de liraglutida en 2024. Resultado: medicina interna 30,4 %, endocrinología 28,3 %, medicina general 22,6 %, medicina familiar 12,6 %, otros perfiles 5,5 %, cardiología 0,6 %.</p>
+      <p style="margin-top:8px"><strong>Endocrinólogos inscritos.</strong> Fuente: ReTHUS, cubo CU_ReTHUS de SISPRO. Unidad: personas vivas inscritas con el perfil M1303, por departamento de residencia. Resultado: 366 en el país; diez departamentos sin ninguno. Denominador de las tasas: adultos de 18 años o más, proyecciones de población del DANE para 2026 (serie 2018-2050, actualización 2025).</p>
+      <p style="margin-top:8px"><strong>Consulta.</strong> Extracción del 22 de noviembre de 2026, hecha por Carlos E. Builes-Montaño. <strong>Límites que se dicen en voz alta si se cita la cifra:</strong> MIPRES solo registra lo prescrito dentro del sistema y no financiado con la UPC; ReTHUS cuenta inscritos, no profesionales en ejercicio.</p>
+    </div>
+    </details>
+    <p class="tenue">Las preguntas exactas de cada bloque están en la guía.</p>
+  </section>
+
+  <section id="v-votacion" hidden>
+    <h1>Pantalla de votación</h1>
+    <p class="tenue">Escriba los ítems que salieron de la discusión, uno por letra. Proyéctelos y pida a los panelistas calificar cada letra de 1 a 9 en su celular. Lo que escriba se guarda solo en este navegador.</p>
+    <div class="dos">
+      <div class="panel">
+        <label for="sel-lista" class="tenue">Lista que se vota</label>
+        <select id="sel-lista"></select>
+        <div id="items" style="margin-top:12px"></div>
+        <div class="acciones">
+          <button id="btn-r1">Proyectar · ronda 1</button>
+          <button id="btn-r2">Proyectar · ronda 2</button>
+          <button class="sec" id="btn-limpiar">Borrar esta lista</button>
+        </div>
+      </div>
+      <div class="panel">
+        <strong>Código para votar</strong>
+        <p class="tenue">Los panelistas lo leen con la cámara.</p>
+        <div id="qr" role="img" aria-label="Código QR del formulario de votación"></div>
+        <p class="tenue" id="qr-nota" style="margin-top:8px"></p>
+      </div>
+    </div>
+    <div class="panel">
+      <strong>Secuencia de cada lista, unos seis minutos</strong>
+      <p style="margin-top:6px">1. Leer los ítems en voz alta, sin comentarlos. 2. Ronda 1 en silencio. 3. Mostrar el agregado desde Kobo y dar la palabra a quien calificó lejos de la mayoría. 4. Ronda 2: no busca consenso; cada panelista mantiene o modifica su calificación. 5. Decir en voz alta qué quedó con acuerdo y qué quedó dividido.</p>
+    </div>
+  </section>
+
+  <section id="v-enlaces" hidden>
+    <h1>Enlaces y materiales</h1>
+    <p class="tenue">Los enlaces se activan cuando se despliegan los formularios aprobados.</p>
+    <ul class="enlaces" id="ul-enlaces"></ul>
+  </section>
+</main>
+
+<div class="proy" id="proy" role="dialog" aria-modal="true" aria-label="Ítems en votación">
+  <h2 id="proy-t"></h2><div class="sub" id="proy-s"></div>
+  <ol id="proy-ol"></ol>
+  <div class="pie"><span>Califique cada letra de 1 (nada prioritario) a 9 (máxima prioridad)</span><button id="proy-x">Cerrar</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// Enlaces: pegue aquí la dirección de cada recurso.
+const ENLACES = [
+  { id: "votacion", t: "Formulario de votación", d: "El que abren los panelistas", u: "" },
+  { id: "resultados", t: "Resultados de la votación", d: "Informe de Kobo para proyectar entre rondas", u: "" },
+  { id: "relator", t: "Captura del relator", d: "Un envío por intervención", u: "" },
+  { id: "previo_res", t: "Respuestas del formulario previo", d: "Agregado para abrir cada bloque", u: "" },
+  { id: "evidencia_acc", t: "Insumo de evidencia para Acceso", d: "Versión breve aprobada; 10 minutos", u: "" },
+  { id: "evidencia", t: "Presentación de evidencia", d: "Versión aprobada; 25 minutos en Medical", u: "" },
+  { id: "guia", t: "Guía de moderación", d: "Preguntas y sondeos por bloque", u: "" },
+  { id: "contexto", t: "Documento de contexto", d: "Uso interno del equipo; no se proyecta ni se entrega", u: "" },
+  { id: "panelistas", t: "Micrositio de panelistas", d: "Lo que ellos ven", u: "" },
+  { id: "posterior", t: "Formulario de cierre", d: "Se llena en la sala al cierre de cada mesa", u: "" }
+];
+const GUION = {
+  m: [
+    ["8:00", "9:20", "Bienvenida, reglas y bloques 1 y 2", "20 minutos de bienvenida y 60 de discusión: recorrido de la persona y decisión de intervenir. Abrir con el agregado del formulario previo; en el bloque 1, mostrar la matriz de profesional por etapa y discutir los niveles de participación.", ["Sin datos"], ""],
+    ["9:20", "9:35", "Roles profesionales", "Pregunta 1 de roles como principal; sondeos: qué rasgos de la práctica lo determinan, qué diferencia a quien inicia de quien refiere y en qué perfiles de paciente. Cerrar con la votación de la matriz de roles, dos rondas, unos seis minutos: quedan nueve de discusión.", ["Votación"], "Después de la primera ronda de opiniones: «Los datos disponibles muestran que una proporción de las formulaciones de liraglutida por MIPRES corresponde a medicina general o familiar. ¿Cómo interpretan este hallazgo y qué implicaciones, si alguna, tendría para la distribución de roles entre atención primaria y especialistas?»"],
+    ["9:35", "9:50", "Pausa", "", [], ""],
+    ["9:50", "10:35", "Bloques 3 y 4: selección y resultados", "Cómo se elige, y cuándo se mantiene, intensifica, cambia o suspende.", ["Sin datos"], ""],
+    ["10:35", "11:00", "Presentación de evidencia", "Preparada por el equipo con el material del patrocinador y los estudios pivotales, y aprobada por el patrocinador. A cargo del presentador; el moderador no interviene.", ["Presentador"], ""],
+    ["11:00", "11:30", "Bloque 5: discusión de la evidencia", "Hallazgos, magnitud y aplicabilidad, perfiles, papel de la vía oral, incertidumbres. Sondeo en perfiles: qué especialidades o tipos de práctica ganarían relevancia con las nuevas opciones.", [], "«¿Qué necesitaría ver para decidir en la persona con sobrepeso?»"],
+    ["11:30", "12:00", "Bloque 6 y votación de prioridades", "Barreras que limitan la participación de los profesionales, y conocimiento, evidencia o recursos que necesitarían. Votar cuatro listas en dos rondas; la quinta, acuerdos y divergencias, sale de esos votos. Partir de los vacíos de la sección 2.3 del documento de contexto.", ["Votación"], "«¿Cuál de estos vacíos tendría mayor relevancia para su toma de decisiones?»"]
+  ],
+  p: [
+    ["12:00", "12:45", "Bloque puente, ambas mesas", "Consentimiento de Acceso. Prioridades y matriz de roles votadas por Medical. Pregunta 24. La evidencia del producto no se presenta aquí.", [], "«¿Qué cuenta como comorbilidad para iniciar tratamiento con IMC de 25 a 29,9?» Si se cita la evidencia: los ensayos de control del peso exigieron IMC de 27 o más con comorbilidad; de 25 a 26,9 no hay datos de esos ensayos."],
+    ["12:45", "12:55", "Formulario de cierre de Medical", "En la sala, antes del almuerzo.", ["Formulario"], ""],
+    ["12:55", "13:45", "Almuerzo", "", [], ""]
+  ],
+  a: [
+    ["13:45", "15:00", "Preguntas 1 a 5: diabetes tipo 2", "Identificación y estratificación, secuencia después de metformina, criterios, atributos frente a las alternativas y evidencia para decidir. Empieza con el insumo breve de evidencia, 10 minutos, a cargo del presentador. Abrir cada pregunta con el agregado del formulario previo. Cerrar con la votación de criterios de elegibilidad e inicio, una ronda.", ["Votación"], ""],
+    ["15:00", "15:15", "Pausa", "", [], ""],
+    ["15:15", "15:50", "Preguntas 6 a 8: sobrepeso", "Identificación y priorización sin depender solo del IMC, componentes mínimos de la ruta, desenlaces y horizonte. Cerrar con la votación de componentes de la ruta, una ronda.", ["Votación"], "«¿Qué criterios utilizaría un asegurador para identificar y priorizar esta población?»"],
+    ["15:50", "16:00", "Roles profesionales", "Quién puede iniciar el tratamiento y con qué condiciones institucionales.", [], "«Hay 366 endocrinólogos inscritos y diez departamentos sin ninguno. ¿Quién formula y quién hace seguimiento?»"],
+    ["16:00", "16:30", "Preguntas 9 y 10: financiación y contratación", "PBS frente a financiación no PBS; barreras de cobertura, disponibilidad, auditoría y continuidad; esquemas de contratación, seguimiento de resultados y gestión de riesgo.", ["Sin precios"], "«¿Qué evidencia de costos necesitaría para evaluar una tecnología en esta población?»"],
+    ["16:30", "16:45", "Votación Acceso 3", "Criterios con mayor peso en una eventual decisión institucional sobre el uso de un GLP-1 oral. Una lista, dos rondas. Los tres con mayor calificación son el resultado de la pregunta 10.", ["Votación"], ""],
+    ["16:45", "16:55", "Formulario de cierre de Acceso", "", ["Formulario"], ""],
+    ["16:55", "17:00", "Cierre", "", [], ""]
+  ]
+};
+const PERFILES = ["Medicina general", "Medicina familiar", "Medicina interna", "Endocrinología", "Cardiología", "Nefrología"];
+const LISTAS = ["Medical · Matriz de roles profesionales", "Medical 1 · Puntos donde hoy se pierden oportunidades", "Medical 2 · Factores que más influyen en la decisión de intervenir", "Medical 3 · Incertidumbres clínicas más relevantes", "Medical 4 · Necesidades prioritarias de evidencia y educación médica", "Medical 5 · Ítems divididos, nueva votación", "Acceso 1 · Criterios de elegibilidad e inicio en diabetes tipo 2", "Acceso 2 · Componentes mínimos de la ruta institucional en sobrepeso", "Acceso 3 · Criterios con mayor peso en una eventual decisión institucional sobre el uso de un GLP-1 oral"];
+const LETRAS = "ABCDEFGHIJ".split("");
+const mins = h => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// --- guion
+function pintaGuion() {
+  for (const k of ["m", "p", "a"]) {
+    document.getElementById("lista-" + k).innerHTML = GUION[k].map(([d, h, t, txt, chips, sonda]) => {
+      const cls = c => c === "Votación" || c === "Formulario" ? "chip voto" : (c.startsWith("Sin") ? "chip no" : "chip");
+      return `<article class="bloque" data-d="${mins(d)}" data-h="${mins(h)}"><div class="hora">${d} – ${h}<span class="min">${mins(h) - mins(d)} min</span><span class="estado">En curso</span></div><div><h3>${esc(t)}</h3>${txt ? `<p>${esc(txt)}</p>` : ""}${chips.map(c => `<span class="${cls(c)}">${esc(c)}</span>`).join("")}${sonda ? `<div class="sonda"><b>Repregunta.</b> ${esc(sonda)}</div>` : ""}</div></article>`;
+    }).join("");
+  }
+}
+function tic() {
+  const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+  document.getElementById("reloj").textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+  const esHoy = n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() === 4;
+  document.querySelectorAll(".bloque").forEach(b => {
+    b.classList.toggle("ahora", esHoy && m >= +b.dataset.d && m < +b.dataset.h);
+    b.classList.toggle("pasado", esHoy && m >= +b.dataset.h);
+  });
+}
+
+// --- votación
+let mem = {};
+try { mem = JSON.parse(localStorage.getItem("jc2026_items") || "{}"); } catch (e) { mem = {}; }
+const guarda = () => { try { localStorage.setItem("jc2026_items", JSON.stringify(mem)); } catch (e) {} };
+const sel = document.getElementById("sel-lista");
+sel.innerHTML = LISTAS.map((l, i) => `<option value="${i}">${esc(l)}</option>`).join("");
+function pintaItems() {
+  if (+sel.value === 0) { document.getElementById("items").innerHTML = `<p class="tenue">Esta lista es fija: cada panelista marca, para cada perfil, las etapas en las que debería participar de forma activa (identificación, referencia, inicio, seguimiento o ninguna). No se escriben ítems.</p><p>${PERFILES.map(esc).join(" · ")}</p>`; return; }
+  const v = mem[sel.value] || [];
+  document.getElementById("items").innerHTML = LETRAS.map((L, i) => `<div class="fila"><label for="it-${i}">${L}</label><input type="text" id="it-${i}" value="${esc(v[i] || "")}" placeholder="Ítem ${L}" autocomplete="off"></div>`).join("");
+  document.querySelectorAll("#items input").forEach((inp, i) => inp.addEventListener("input", () => { (mem[sel.value] = mem[sel.value] || [])[i] = inp.value; guarda(); }));
+}
+sel.addEventListener("change", pintaItems);
+function proyecta(ronda) {
+  const esRoles = +sel.value === 0;
+  document.querySelector("#proy .pie span").textContent = esRoles ? "Para cada perfil, marque las etapas en las que debería participar de forma activa: identificación, referencia, inicio, seguimiento o ninguna" : "Califique cada letra de 1 (nada prioritario) a 9 (máxima prioridad)";
+  const v = esRoles ? PERFILES.map((t, i) => [String(i + 1), t]) : (mem[sel.value] || []).map((t, i) => [LETRAS[i], (t || "").trim()]).filter(x => x[1]);
+  document.getElementById("proy-t").textContent = LISTAS[sel.value];
+  document.getElementById("proy-s").textContent = "Ronda " + ronda + (v.length ? "" : " · Aún no hay ítems escritos");
+  document.getElementById("proy-ol").innerHTML = v.map(([L, t]) => `<li><b>${L}</b><span>${esc(t)}</span></li>`).join("");
+  const p = document.getElementById("proy"); p.classList.add("on");
+  if (p.requestFullscreen) p.requestFullscreen().catch(() => {});
+  document.getElementById("proy-x").focus();
+}
+function cierra() { document.getElementById("proy").classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+document.getElementById("btn-r1").addEventListener("click", () => proyecta(1));
+document.getElementById("btn-r2").addEventListener("click", () => proyecta(2));
+document.getElementById("proy-x").addEventListener("click", cierra);
+document.addEventListener("keydown", e => { if (e.key === "Escape") cierra(); });
+document.getElementById("btn-limpiar").addEventListener("click", () => { if (+sel.value === 0) return; delete mem[sel.value]; guarda(); pintaItems(); });
+
+// --- enlaces y QR
+document.getElementById("ul-enlaces").innerHTML = ENLACES.map(e => e.u
+  ? `<li><a href="${esc(e.u)}" target="_blank" rel="noopener"><strong>${esc(e.t)}</strong><small>${esc(e.d)}</small></a></li>`
+  : `<li><span class="pend"><strong>${esc(e.t)}</strong><small>${esc(e.d)} · se activa al desplegar</small></span></li>`).join("");
+const uVot = ENLACES.find(e => e.id === "votacion").u;
+if (uVot && window.QRCode) { new QRCode(document.getElementById("qr"), { text: uVot, width: 180, height: 180 }); document.getElementById("qr-nota").textContent = uVot; }
+else document.getElementById("qr-nota").textContent = "Aparece cuando se configure el enlace del formulario de votación.";
+
+// --- vistas
+function vista() {
+  const v = ["guion", "votacion", "enlaces"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "guion";
+  ["guion", "votacion", "enlaces"].forEach(k => { document.getElementById("v-" + k).hidden = k !== v; });
+  document.querySelectorAll("nav a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+}
+window.addEventListener("hashchange", vista);
+pintaGuion(); pintaItems(); vista(); tic(); setInterval(tic, 20000);
+</script>
+</body>
+</html>

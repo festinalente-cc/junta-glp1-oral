@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Junta consultiva 4 de diciembre · Panelistas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* En pantalla ancha, una rejilla de tres filas: qué es y qué hacer; agenda de las dos mesas y reglas; cómo se vota. En celular, lo que hay que hacer va primero y lo de consulta se pliega. */
+:root{
+  --fondo:#f6f8fa; --papel:#ffffff; --tinta:#16242f; --tenue:#5a6b78; --linea:#d5dee6;
+  --marino:#123651; --azul:#18649d; --bruma:#e3ecf4; --ambar:#b96a0c; --ambar-suave:#fbf0df;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --cuerpo:"Public Sans",Arial,Helvetica,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --fondo:#0e1820; --papel:#15222d; --tinta:#e6edf2; --tenue:#9fb0bd; --linea:#2a3b48;
+  --marino:#9cc4e4; --azul:#7db6e0; --bruma:#1c2e3c; --ambar:#f0b35c; --ambar-suave:#2c2414; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --fondo:#0e1820; --papel:#15222d; --tinta:#e6edf2; --tenue:#9fb0bd; --linea:#2a3b48;
+  --marino:#9cc4e4; --azul:#7db6e0; --bruma:#1c2e3c; --ambar:#f0b35c; --ambar-suave:#2c2414; color-scheme:dark; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--tinta);font-family:var(--cuerpo);font-size:17px;line-height:1.55}
+.cinta{background:#123651;color:#fff;border-bottom:4px solid #e0902a}
+.cinta .in{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
+.cinta b{font-family:var(--display);letter-spacing:.02em}
+.cinta span{font-size:14px;color:#c2d2e2}
+main{max-width:1280px;margin:0 auto;padding:24px 20px 56px;display:grid;gap:22px;grid-template-columns:1fr}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1.12;margin:0 0 10px;color:var(--marino);text-wrap:balance}
+h2{font-family:var(--display);font-weight:700;font-size:23px;margin:0 0 12px;color:var(--marino);text-wrap:balance}
+h3{font-family:var(--display);font-weight:500;font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.eyebrow{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--tenue);margin:0 0 8px}
+.lead{font-size:19px;color:var(--tenue)}
+.pasos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));list-style:none;padding:0;margin:0}
+.paso{background:var(--papel);border:1px solid var(--linea);border-top:4px solid var(--azul);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.paso .n{font-family:var(--display);font-weight:700;font-size:15px;color:var(--azul)}
+.paso .cuando{font-size:14px;color:var(--tenue)}
+.paso p{margin:0;font-size:15.5px}
+.btn{display:inline-block;margin-top:auto;background:#123651;color:#fff;text-decoration:none;font-weight:600;padding:11px 14px;border-radius:5px;text-align:center;font-size:15.5px}
+.btn:hover{background:#18649d}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #e0902a;outline-offset:2px}
+.btn[aria-disabled="true"]{background:var(--bruma);color:var(--tenue);cursor:default;border:1px dashed var(--linea)}
+.codigo{background:var(--ambar-suave);border-left:5px solid var(--ambar);padding:14px 16px;border-radius:0 6px 6px 0}
+.codigo p{margin:0}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:600;padding:8px 14px;border-radius:5px;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);cursor:pointer}
+.tabs button[aria-selected="true"]{background:#123651;color:#fff;border-color:#123651}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--papel);font-size:15.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--tenue);font-weight:600}
+td.h{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--tenue);width:1%}
+.dos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:6px;padding:16px}
+.tarjeta p:last-child,.tarjeta ul:last-child{margin-bottom:0}
+ul{margin:0 0 12px;padding-left:20px;max-width:66ch}
+li{margin-bottom:6px}
+.cifra{font-family:var(--display);font-weight:700;font-size:30px;color:var(--azul);font-variant-numeric:tabular-nums;line-height:1.1}
+.fuente{font-size:13.5px;color:var(--tenue)}
+.escala{display:flex;gap:4px;margin:10px 0 6px}
+.escala span{flex:1;text-align:center;padding:8px 0;border-radius:4px;background:var(--bruma);font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+.escala span:nth-child(-n+3){border-bottom:3px solid var(--tenue)}
+.escala span:nth-child(n+4):nth-child(-n+6){border-bottom:3px solid var(--ambar)}
+.escala span:nth-child(n+7){border-bottom:3px solid var(--azul)}
+.extremos{display:flex;justify-content:space-between;font-size:13.5px;color:var(--tenue)}
+footer{max-width:1280px;margin:0 auto;padding:18px 20px 40px;border-top:1px solid var(--linea);font-size:14px;color:var(--tenue)}
+.caja{background:var(--papel);border:1px solid var(--linea);border-radius:8px;padding:18px 20px}
+.caja h2{font-size:20px}
+.a-intro .codigo{margin-top:16px}
+.quien{margin-top:14px;font-size:15.5px;color:var(--tenue)}
+.quien strong{color:var(--tinta)}
+.a-pasos .pasos{grid-template-columns:1fr}
+.paso{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:14px 16px}
+.paso .n,.paso h3,.paso p,.paso .cuando{grid-column:1}
+.paso h3{margin:0}
+.paso .btn{grid-column:2;grid-row:1 / span 4;margin:0;white-space:nowrap}
+.mesas{display:grid;gap:16px;grid-template-columns:1fr}
+.mesas h3{color:var(--azul);font-weight:700}
+details.plegable>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.plegable>summary::-webkit-details-marker{display:none}
+details.plegable>summary h2{margin:0}
+details.plegable>summary::after{content:"+";font-family:var(--display);font-weight:700;font-size:22px;color:var(--azul)}
+details.plegable[open]>summary::after{content:"–"}
+details.plegable[open]>summary{margin-bottom:12px}
+.reglas-l{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.reglas-l li{margin:0;padding-left:14px;border-left:3px solid var(--bruma);font-size:15.5px}
+@media (max-width:560px){.paso{grid-template-columns:1fr}.paso .btn{grid-column:1;grid-row:auto;margin-top:8px}}
+@media (min-width:980px){
+  main{grid-template-columns:repeat(12,1fr);align-items:start}
+  .a-intro{grid-column:span 6}.a-pasos{grid-column:span 6}
+  .a-agenda{grid-column:span 8}.a-reglas{grid-column:span 4}
+  .a-voto{grid-column:span 12}
+  .mesas{grid-template-columns:1fr 1fr}
+  .tabs{display:none}.mesas [role=tabpanel][hidden]{display:block}
+  .dos{grid-template-columns:repeat(3,1fr)}
+  details.plegable>summary{pointer-events:none}details.plegable>summary::after,details.plegable[open]>summary::after{content:none}
+  h1{font-size:34px}.lead{font-size:17.5px}
+}
+@media (max-width:979px){.mesas h3{display:none}}
+</style>
+</head>
+<body>
+<div class="cinta"><div class="in"><b>Junta consultiva · Sobrepeso y comorbilidades</b><span>Bogotá · viernes 4 de diciembre de 2026</span></div></div>
+<main>
+  <section class="a-intro">
+    <p class="eyebrow">Para panelistas</p>
+    <h1>Lo que necesita antes y durante la sesión</h1>
+    <p class="lead">Una junta de carácter consultivo, técnico y no promocional, convocada por la Asociación Colombiana de Endocrinología, Diabetes y Metabolismo. Nos interesa conocer cómo toma decisiones actualmente y qué información, evidencia o recursos considera relevantes para la toma de decisiones.</p>
+    <div class="codigo" aria-label="Su código"><p><strong>Tenga a mano su código de panelista.</strong> Está en su invitación (por ejemplo, M03 o A05) y se lo pedimos en cada formulario. Con él comparamos sus respuestas antes y después de la sesión sin guardar su nombre junto a ellas.</p></div>
+    <p class="quien"><strong>De quién hablamos.</strong> En esta junta hablamos de la persona adulta con sobrepeso (índice de masa corporal de 25 a 29,9) y al menos una comorbilidad asociada, entre ellas la diabetes tipo 2. No le enviamos datos ni lecturas antes de la sesión: nos interesa su razonamiento tal como es hoy.</p>
+  </section>
+
+  <section class="a-pasos" aria-labelledby="t-pasos">
+    <h2 id="t-pasos">Tres cosas le pedimos</h2>
+    <ol class="pasos">
+      <li class="paso"><span class="n">1 · Antes del 2 de diciembre</span><h3>Autorización y formulario previo</h3><p>Confirma su participación, declara sus intereses y responde desde su práctica. Entre 15 y 20 minutos.</p><span class="cuando">Se cierra el miércoles 2 de diciembre.</span><a class="btn" data-enlace="previo" href="#">Abrir el formulario previo</a></li>
+      <li class="paso"><span class="n">2 · En la sala</span><h3>Votación</h3><p>Califica desde su celular los ítems que salen de la discusión. Dos rondas por lista.</p><span class="cuando">El moderador indica cuándo.</span><a class="btn" data-enlace="votacion" href="#">Abrir la votación</a></li>
+      <li class="paso"><span class="n">3 · Al cierre de su mesa</span><h3>Formulario de cierre</h3><p>Cinco minutos para indicar si sus consideraciones iniciales se modificaron, se reforzaron o permanecieron iguales, y qué preguntas quedaron sin responder.</p><span class="cuando">Se llena en la sala.</span><a class="btn" data-enlace="posterior" href="#">Abrir el formulario de cierre</a></li>
+    </ol>
+  </section>
+
+  <section class="a-agenda caja" aria-labelledby="t-agenda">
+    <h2 id="t-agenda">Agenda</h2>
+    <div class="tabs" role="tablist" aria-label="Mesa">
+      <button role="tab" id="tab-m" aria-selected="true" aria-controls="ag-m">Mesa Medical</button>
+      <button role="tab" id="tab-a" aria-selected="false" aria-controls="ag-a">Mesa Acceso</button>
+    </div>
+    <div class="mesas">
+      <div><h3>Mesa Medical</h3><div class="tabla" id="ag-m" role="tabpanel" aria-labelledby="tab-m">
+      <table><thead><tr><th>Hora</th><th>Actividad</th></tr></thead><tbody>
+        <tr><td class="h">8:00 – 9:35</td><td>Bienvenida y discusión sobre la práctica actual</td></tr>
+        <tr><td class="h">9:35 – 9:50</td><td>Pausa</td></tr>
+        <tr><td class="h">9:50 – 10:35</td><td>Discusión: selección del tratamiento y resultados</td></tr>
+        <tr><td class="h">10:35 – 11:00</td><td>Presentación de evidencia</td></tr>
+        <tr><td class="h">11:00 – 12:00</td><td>Discusión de la evidencia, barreras y votación de prioridades</td></tr>
+        <tr><td class="h">12:00 – 12:45</td><td>Sesión conjunta con la mesa Acceso</td></tr>
+        <tr><td class="h">12:45 – 12:55</td><td>Formulario de cierre</td></tr>
+        <tr><td class="h">12:55</td><td>Almuerzo</td></tr>
+      </tbody></table>
+    </div></div>
+      <div><h3>Mesa Acceso</h3><div class="tabla" id="ag-a" role="tabpanel" aria-labelledby="tab-a" hidden>
+      <table><thead><tr><th>Hora</th><th>Actividad</th></tr></thead><tbody>
+        <tr><td class="h">12:00 – 12:45</td><td>Sesión conjunta con la mesa Medical</td></tr>
+        <tr><td class="h">12:55 – 13:45</td><td>Almuerzo</td></tr>
+        <tr><td class="h">13:45 – 15:00</td><td>Discusión: diabetes tipo 2</td></tr>
+        <tr><td class="h">15:00 – 15:15</td><td>Pausa</td></tr>
+        <tr><td class="h">15:15 – 16:30</td><td>Discusión: sobrepeso, roles profesionales, financiación y contratación</td></tr>
+        <tr><td class="h">16:30 – 16:45</td><td>Votación</td></tr>
+        <tr><td class="h">16:45 – 16:55</td><td>Formulario de cierre</td></tr>
+        <tr><td class="h">17:00</td><td>Cierre</td></tr>
+      </tbody></table>
+    </div></div>
+    </div>
+  </section>
+
+  <details class="a-reglas caja plegable" open>
+    <summary><h2 id="t-reglas">Reglas de la sesión</h2></summary>
+    <ul class="reglas-l">
+      <li><strong>No se graba.</strong> No hay audio, video ni fotografías. Un relator toma notas escritas.</li>
+      <li><strong>Sus aportes no llevan su nombre.</strong> El informe cita ideas y frases sin identificar a quien las dijo.</li>
+      <li><strong>No hay respuestas correctas.</strong> El desacuerdo es útil y queda registrado como tal.</li>
+      <li><strong>Eventos adversos.</strong> Si alguien menciona un evento adverso de un medicamento, debe reportarse según las normas de farmacovigilancia.</li>
+      <li><strong>Sus datos.</strong> Se tratan para los fines de esta actividad, conforme a la Ley 1581 de 2012.</li>
+    </ul>
+  </details>
+
+  <details class="a-voto caja plegable" open>
+    <summary><h2 id="t-voto">Cómo se vota</h2></summary>
+    <div class="dos">
+      <div class="tarjeta">
+        <h3>La escala</h3>
+        <p>Cada ítem se califica de 1 a 9 según su prioridad.</p>
+        <div class="escala" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+        <div class="extremos"><span>Nada prioritario</span><span>Máxima prioridad</span></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Dos rondas</h3>
+        <ul>
+          <li>En la primera vota sin ver lo que votaron los demás.</li>
+          <li>Se muestra el resultado del grupo, sin nombres, y se conversa sobre las diferencias.</li>
+          <li>La segunda ronda no busca alcanzar consenso. Puede mantener o modificar su calificación después de escuchar las diferentes perspectivas; las divergencias se conservan como parte del resultado.</li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>En la pantalla y en su celular</h3>
+        <p>Los ítems aparecen en la pantalla con una letra, de la A a la J. En su celular califica cada letra. Si una letra no está en la pantalla, la deja en blanco.</p>
+      </div>
+    </div>
+  </details>
+</main>
+<footer>Convoca: Asociación Colombiana de Endocrinología, Diabetes y Metabolismo. Diseño, moderación y análisis: Festina Lente Consulting. <span id="contacto"></span></footer>
+<script>
+// Enlaces de Kobo: pegue aquí la dirección de cada formulario cuando esté desplegado.
+const ENLACES = { previo: "", votacion: "", posterior: "" };
+const CONTACTO = ""; // por ejemplo: "Dudas: nombre@dominio.co"
+document.querySelectorAll("[data-enlace]").forEach(a => {
+  const u = ENLACES[a.dataset.enlace];
+  if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener"; }
+  else { a.setAttribute("aria-disabled", "true"); a.removeAttribute("href"); a.textContent = "El enlace se activa con la invitación"; }
+});
+if (CONTACTO) document.getElementById("contacto").textContent = CONTACTO;
+if (window.matchMedia("(max-width: 979px)").matches) document.querySelectorAll("details.plegable").forEach(d => d.removeAttribute("open"));
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+tabs.forEach(t => t.addEventListener("click", () => {
+  tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
+}));
+</script>
+</body>
+</html>
