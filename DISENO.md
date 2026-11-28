@@ -13,10 +13,11 @@ Archivo 500/700 en títulos; Public Sans 400/600 en texto, 17 px (16 px en el ta
 ## Estructura
 - Panelistas, pantalla ancha: rejilla de tres filas. Qué es y qué hacer; agenda de las dos mesas y reglas; cómo se vota.
 - Panelistas, celular: lo que hay que hacer primero; reglas y votación plegadas.
-- Moderador: tres vistas (guion, votación, enlaces). El guion son tres columnas, una por tramo de la jornada, y marca el bloque en curso según la hora del equipo.
+- Pantalla de sala (se proyecta): a la izquierda el bloque en curso con sus accesos; a la derecha la agenda del día en dos columnas. Otras dos vistas: votación y recursos.
+- Guion del moderador (no se proyecta): tres columnas, una por tramo de la jornada, con reglas, repreguntas y fuentes.
 
 ## Rasgo propio
-La pantalla de votación del tablero: el moderador escribe los ítems que salen de la discusión y los proyecta con su letra.
+La pantalla de sala hace de control remoto de la jornada: sabe la hora, muestra el bloque que toca y ofrece lo que ese bloque necesita (diapositivas, código QR, ítems por votar).
 
 ## Alojamiento
 GitHub Pages (festinalente-cc/junta-glp1-oral), con noindex. El tablero vive en una ruta que no se enlaza.
