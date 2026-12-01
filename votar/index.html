@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Junta consultiva 4 de diciembre · Votación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Página de votación en sala, para el celular. Una sola ronda, anónima: no pide nombre ni código. */
+:root{
+  --fondo:#f6f8fa; --papel:#fff; --tinta:#16242f; --tenue:#5a6b78; --linea:#d5dee6;
+  --marino:#123651; --azul:#18649d; --bruma:#e3ecf4; --ambar:#b96a0c; --ambar-suave:#fbf0df; --alerta:#a3261f;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --cuerpo:"Public Sans",Arial,Helvetica,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --fondo:#0e1820; --papel:#15222d; --tinta:#e6edf2; --tenue:#9fb0bd; --linea:#2a3b48;
+  --marino:#9cc4e4; --azul:#7db6e0; --bruma:#1c2e3c; --ambar:#f0b35c; --ambar-suave:#2c2414; --alerta:#ff9a90; color-scheme:dark; } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font-family:var(--cuerpo);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+.cinta{background:#123651;color:#fff;border-bottom:4px solid #e0902a;padding:14px 18px}
+.cinta small{display:block;opacity:.8;font-size:13px;letter-spacing:.03em}
+.cinta h1{font-family:var(--display);font-size:21px;line-height:1.2;margin:4px 0 0}
+main{max-width:640px;margin:0 auto;padding:16px 14px 120px}
+.ayuda{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:12px 14px;font-size:15px;color:var(--tenue);margin:0 0 14px}
+.ayuda b{color:var(--tinta)}
+.escala{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:12px;color:var(--tenue);margin-top:8px;text-align:center}
+.escala span:nth-child(1){border-top:3px solid #9aa8b3}.escala span:nth-child(2){border-top:3px solid var(--azul)}.escala span:nth-child(3){border-top:3px solid var(--ambar)}
+.item{background:var(--papel);border:1px solid var(--linea);border-radius:12px;padding:14px;margin:0 0 12px}
+.item.hecho{border-color:var(--azul)}
+.item p{margin:0 0 10px;font-weight:600}
+.item p b{font-family:var(--display);color:var(--azul);margin-right:6px}
+.nueve{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.nueve button{font:700 17px var(--display);min-height:46px;border-radius:8px;border:1px solid var(--linea);background:var(--fondo);color:var(--tinta);padding:0;cursor:pointer;touch-action:manipulation}
+.nueve button:nth-child(-n+3)[aria-pressed="true"]{background:#5f6f7b;border-color:#5f6f7b;color:#fff}
+.nueve button:nth-child(n+4):nth-child(-n+6)[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+.nueve button:nth-child(n+7)[aria-pressed="true"]{background:var(--ambar);border-color:var(--ambar);color:#fff}
+.grupo h2{font-family:var(--display);font-size:17px;color:var(--marino);margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:600 14px var(--cuerpo);padding:9px 12px;border-radius:999px;border:1px solid var(--linea);background:var(--fondo);color:var(--tinta);cursor:pointer;touch-action:manipulation}
+.chips button[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+.chips button.ning[aria-pressed="true"]{background:#5f6f7b;border-color:#5f6f7b}
+textarea{width:100%;min-height:80px;font:16px var(--cuerpo);border:1px solid var(--linea);border-radius:10px;padding:10px;background:var(--papel);color:var(--tinta)}
+label.com{display:block;font-weight:600;margin:16px 0 6px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:1px solid var(--linea);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.barra .in{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.barra .cuenta{flex:1;font-size:14px;color:var(--tenue)}
+.barra button{font:700 17px var(--display);background:var(--azul);color:#fff;border:0;border-radius:10px;padding:13px 22px;cursor:pointer}
+.barra button:disabled{opacity:.45;cursor:default}
+.aviso{padding:28px 6px;text-align:center;color:var(--tenue)}
+.gracias{text-align:center;padding:40px 8px}
+.gracias h2{font-family:var(--display);color:var(--marino);font-size:26px;margin:0 0 10px}
+.gracias button{font:600 15px var(--cuerpo);background:none;border:1px solid var(--linea);color:var(--azul);border-radius:8px;padding:10px 16px;margin-top:16px;cursor:pointer}
+.error{color:var(--alerta);font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="cinta"><small>Junta consultiva · 4 de diciembre de 2026 · Votación anónima, una sola ronda</small><h1 id="titulo">Votación</h1></header>
+<main id="main"><p class="aviso">Cargando…</p></main>
+<div class="barra" id="barra" hidden><div class="in"><span class="cuenta" id="cuenta"></span><button id="enviar" disabled>Enviar</button></div></div>
+<script>
+// Dirección de la aplicación web del script de votaciones (la misma que usa la pantalla de sala)
+const API = "https://script.google.com/macros/s/AKfycbw9iVPRp0bMcHmq6jgIJzfS8ymo5YtkAJQ4kwCk6YEhNaLVqCcunL1HPHHzgJ-IYqZu/exec";
+// Alias cortos del enlace (?l=…) → clave de la lista en la hoja de datos
+const LISTAS = {
+  roles: "roles",
+  m1: "Medical 1 · Pérdidas de oportunidad", m2: "Medical 2 · Factores de decisión",
+  m3: "Medical 3 · Incertidumbres", m4: "Medical 4 · Necesidades de evidencia",
+  a1: "Acceso 1 · Diabetes tipo 2", a2: "Acceso 2 · Ruta en sobrepeso", a3: "Acceso 3 · Criterios de decisión"
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const alias = new URLSearchParams(location.search).get("l") || "";
+const lista = LISTAS[alias] || "";
+const main = document.getElementById("main"), barra = document.getElementById("barra"), btn = document.getElementById("enviar");
+// Identificador anónimo del celular: solo sirve para que un segundo envío reemplace al primero
+const almacen = (() => { try { localStorage.setItem("_p", "1"); localStorage.removeItem("_p"); return localStorage; } catch (e) { return null; } })();
+let disp = almacen && almacen.getItem("junta-disp");
+if (!disp) { disp = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); if (almacen) almacen.setItem("junta-disp", disp); }
+const claveEnviado = "junta-enviado-" + alias;
+let def = null, resp = {}, firma = "", sondeo = null, enviando = false;
+
+function cuenta() {
+  if (!def) return;
+  let n, total;
+  if (def.tipo === "roles") { const filas = def.grupos.flatMap(g => g.filas); total = filas.length; n = filas.filter(f => (resp[f] || []).length).length; }
+  else { total = def.items.length; n = def.items.filter(it => resp[it.letra]).length; }
+  document.getElementById("cuenta").textContent = `${n} de ${total} respondidos`;
+  btn.disabled = n === 0 || enviando;
+}
+
+function pintar() {
+  document.getElementById("titulo").textContent = def.titulo;
+  document.title = def.titulo + " · Votación";
+  let h = "";
+  if (def.tipo === "roles") {
+    h += `<div class="ayuda">Para cada perfil, marque las etapas del recorrido en las que <b>debería participar</b>. Puede marcar varias. <b>Ninguna</b> excluye las demás.</div>`;
+    def.grupos.forEach((g, gi) => {
+      h += `<div class="grupo"><h2>${esc(g.titulo)}</h2>`;
+      g.filas.forEach(f => {
+        const sel = resp[f] || [];
+        h += `<div class="item${sel.length ? " hecho" : ""}" data-fila="${esc(f)}"><p>${esc(f)}</p><div class="chips">` +
+          g.columnas.map(c => `<button type="button" class="${c === "Ninguna" ? "ning" : ""}" data-col="${esc(c)}" aria-pressed="${sel.includes(c)}">${esc(c)}</button>`).join("") + `</div></div>`;
+      });
+      h += `</div>`;
+    });
+  } else if (!def.items.length) {
+    main.innerHTML = `<p class="aviso">Los ítems aparecerán aquí en cuanto se carguen en la sala. No cierre esta página.</p>`;
+    barra.hidden = true; return;
+  } else {
+    h += `<div class="ayuda">Califique cada ítem de <b>1</b> (poca prioridad) a <b>9</b> (máxima prioridad). Puede dejar en blanco los que no sepa calificar.<div class="escala"><span>1–3 baja</span><span>4–6 intermedia</span><span>7–9 alta</span></div></div>`;
+    def.items.forEach(it => {
+      const v = resp[it.letra];
+      h += `<div class="item${v ? " hecho" : ""}" data-letra="${esc(it.letra)}"><p><b>${esc(it.letra)}</b>${esc(it.texto)}</p><div class="nueve" role="group" aria-label="Calificación del ítem ${esc(it.letra)}">` +
+        [1,2,3,4,5,6,7,8,9].map(n => `<button type="button" data-n="${n}" aria-pressed="${v === n}">${n}</button>`).join("") + `</div></div>`;
+    });
+  }
+  h += `<label class="com" for="com">Comentario (opcional)</label><textarea id="com" maxlength="1000" placeholder="Algo que la calificación no recoja"></textarea><p class="error" id="error" hidden></p>`;
+  const com = document.getElementById("com"), previo = com ? com.value : "";
+  main.innerHTML = h;
+  document.getElementById("com").value = previo;
+  barra.hidden = false; cuenta();
+}
+
+main.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !def) return;
+  const tarjeta = b.closest(".item");
+  if (b.dataset.n) {
+    const l = tarjeta.dataset.letra, n = +b.dataset.n;
+    resp[l] = resp[l] === n ? undefined : n; if (!resp[l]) delete resp[l];
+    tarjeta.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.n === resp[l]));
+    tarjeta.classList.toggle("hecho", !!resp[l]);
+  } else if (b.dataset.col) {
+    const f = tarjeta.dataset.fila, c = b.dataset.col; let s = resp[f] || [];
+    if (s.includes(c)) s = s.filter(x => x !== c);
+    else s = c === "Ninguna" ? ["Ninguna"] : s.filter(x => x !== "Ninguna").concat(c);
+    if (s.length) resp[f] = s; else delete resp[f];
+    tarjeta.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", s.includes(x.dataset.col)));
+    tarjeta.classList.toggle("hecho", s.length > 0);
+  }
+  cuenta();
+});
+
+async function cargar() {
+  try {
+    const r = await fetch(API + "?accion=items&lista=" + encodeURIComponent(lista), { cache: "no-store" });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    const f = JSON.stringify(d.items || d.grupos);
+    if (f !== firma) { firma = f; def = d; pintar(); }
+  } catch (e) { if (!def) main.innerHTML = `<p class="aviso">No se pudo cargar la votación. Revise la conexión; la página lo intentará de nuevo.</p>`; }
+}
+
+btn.addEventListener("click", async () => {
+  enviando = true; cuenta(); btn.textContent = "Enviando…";
+  const err = document.getElementById("error"); err.hidden = true;
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "votar", lista, dispositivo: disp, respuestas: resp, comentario: document.getElementById("com").value }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "No se registró");
+    clearInterval(sondeo); if (almacen) almacen.setItem(claveEnviado, "1");
+    barra.hidden = true;
+    main.innerHTML = `<div class="gracias"><h2>Gracias, su voto quedó registrado</h2><p>Los resultados se verán en la pantalla de la sala.</p><button type="button" id="otra">Cambiar mi voto</button></div>`;
+    document.getElementById("otra").onclick = () => { firma = ""; resp = {}; cargar(); sondeo = setInterval(cargar, 8000); };
+  } catch (e) { err.textContent = "No se pudo enviar (" + e.message + "). Intente de nuevo."; err.hidden = false; }
+  enviando = false; btn.textContent = "Enviar"; cuenta();
+});
+
+if (!lista) main.innerHTML = `<p class="aviso">Este enlace no corresponde a una votación. Escanee el código que se proyecta en la sala.</p>`;
+else {
+  cargar(); sondeo = setInterval(cargar, 8000);
+}
+</script>
+</body>
+</html>

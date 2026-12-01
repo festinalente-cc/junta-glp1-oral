@@ -97,6 +97,11 @@ input[type=text],select{font:inherit;width:100%;padding:8px 10px;border:1px soli
 .res th,.res td{padding:.6vh .8vw;border-bottom:1px solid #ffffff1f;text-align:center}
 .res th:first-child,.res td:first-child{text-align:left}
 .res h3{font-size:clamp(16px,1.8vw,26px);margin:1vh 0 .4vh;color:#f0b35c}
+.pin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.pin input,form.nuevo input{font:16px var(--cuerpo);padding:7px 10px;border:1px solid var(--linea);border-radius:6px;background:var(--papel);color:var(--tinta)}
+form.nuevo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+form.nuevo input{flex:1;min-width:14em}
+form.nuevo .estado{font-size:14px}
 footer{max-width:1600px;width:100%;margin:0 auto;padding:10px 24px 18px;font-size:13.5px;color:var(--tenue);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:var(--tenue)}
 </style>
@@ -118,7 +123,8 @@ footer a{color:var(--tenue)}
 
   <section id="v-votacion" hidden>
     <h1>Votación</h1>
-    <p class="tenue">Una sola ronda por lista, con voto anónimo desde el celular (Google Forms). Los ítems se escriben en la hoja de datos y aparecen solos en el formulario en menos de dos minutos. «Ver resultados» abre el resumen en la ventana de presentaciones; para verlo hay que tener abierta la cuenta de Google dueña de los formularios.</p>
+    <p class="tenue">Una sola ronda por lista, con voto anónimo desde el celular. Escriba cada ítem en la casilla de su lista y pulse «Agregar»: aparece en los celulares en menos de diez segundos, con la letra siguiente. «Ver resultados» los dibuja aquí y se actualiza solo.</p>
+    <p class="pin"><label for="pin">PIN para agregar ítems</label> <input id="pin" type="password" inputmode="numeric" autocomplete="off" size="8"> <span class="tenue" id="fuente-txt"></span></p>
     <ul class="votos" id="ul-votos"></ul>
   </section>
 
@@ -153,6 +159,9 @@ const ENLACES = {
   resultados: "",
   // API de resultados: URL de la aplicación web del script de votaciones (termina en /exec)
   api: "https://script.google.com/macros/s/AKfycbw9iVPRp0bMcHmq6jgIJzfS8ymo5YtkAJQ4kwCk6YEhNaLVqCcunL1HPHHzgJ-IYqZu/exec",
+  // Votación propia (página de la junta). fuente: "propia" o "forms" (respaldo: los formularios de Google)
+  votar: "https://festinalente-cc.github.io/junta-glp1-oral/votar/",
+  fuente: "propia",
   encuesta: "https://forms.office.com/Pages/ResponsePage.aspx?id=gZqlGKjuMEyUitiCTNwlgFg1mQIc6nxOu-GP0TXG2MVUQ1pVRlFJRDJXR0NNODBFM1lXVlFXOFVUTS4u"
 };
 // Agenda: [inicio, fin, columna, título, presentación del bloque en el sitio de presentaciones (o null), texto del acceso, acciones]
@@ -189,6 +198,10 @@ const VOTOS = [
   ["Acceso 3 · Criterios de decisión", "Acceso 3 · Criterios con mayor peso en una eventual decisión institucional sobre el uso de un GLP-1 oral", "https://docs.google.com/forms/d/e/1FAIpQLSf3Kwa7Fp793B6yPEQElRkWfUWAEs07lJL4MZ7eNE7hIr7T0w/viewform", "https://docs.google.com/forms/d/1WBtimRTw9OCXOXCKBLYx36sLc_tGGoZPoEBpj3tyFFo/edit#responses"]
 ];
 const VOTO = Object.fromEntries(VOTOS.map(v => [v[0], v]));
+// Alias cortos de cada lista en el enlace de la página de votación (?l=…)
+const ALIAS = { "roles": "roles", "Medical 1 · Pérdidas de oportunidad": "m1", "Medical 2 · Factores de decisión": "m2", "Medical 3 · Incertidumbres": "m3", "Medical 4 · Necesidades de evidencia": "m4", "Acceso 1 · Diabetes tipo 2": "a1", "Acceso 2 · Ruta en sobrepeso": "a2", "Acceso 3 · Criterios de decisión": "a3" };
+const propia = () => ENLACES.fuente !== "forms" && ENLACES.votar && ENLACES.api;
+const urlVoto = k => propia() ? ENLACES.votar + "?l=" + ALIAS[k] : VOTO[k][2];
 // Votaciones de cada bloque de la agenda
 const BLOQUE_VOTOS = { m02: ["roles"], m06: ["Medical 1 · Pérdidas de oportunidad", "Medical 2 · Factores de decisión", "Medical 3 · Incertidumbres", "Medical 4 · Necesidades de evidencia"], a02: ["Acceso 1 · Diabetes tipo 2"], a03: ["Acceso 2 · Ruta en sobrepeso"], a06: ["Acceso 3 · Criterios de decisión"] };
 const QR = { votacion: ["Votación", "Abra la cámara de su celular y apunte al código. Su voto es anónimo."], cierre: ["Formulario de cierre", "Cinco minutos, en la sala. Tenga a mano su código de panelista."], panelistas: ["Sitio de panelistas", "Agenda, reglas de la sesión y los tres formularios."] , encuesta: ["Encuesta de satisfacción", "Su opinión es muy importante para nosotros. Escanee el código con la cámara de su celular."]};
@@ -231,7 +244,7 @@ function abre() { P.classList.add("on"); if (P.requestFullscreen) P.requestFulls
 function cierra() { clearInterval(sondeo); document.getElementById("proy-res").hidden = true; P.classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 function proyectaQR(k) {
   clearInterval(sondeo); document.getElementById("proy-res").hidden = true;
-  const vk = VOTO[k], u = vk ? vk[2] : ENLACES[k], t = vk ? vk[1] : QR[k][0], txt = vk ? QR.votacion[1] : QR[k][1];
+  const vk = VOTO[k], u = vk ? urlVoto(k) : ENLACES[k], t = vk ? vk[1] : QR[k][0], txt = vk ? QR.votacion[1] : QR[k][1];
   document.getElementById("proy-t").textContent = t; document.getElementById("proy-s").textContent = "";
   document.getElementById("proy-ol").hidden = true; document.getElementById("proy-qr").hidden = false;
   const g = document.getElementById("qr-g"); g.innerHTML = "";
@@ -243,7 +256,26 @@ function proyectaQR(k) {
 document.getElementById("ul-votos").innerHTML = VOTOS.map(([k, t, u, r]) => `<li><strong>${esc(t)}</strong><div class="acc">` +
   `<button data-qr="${esc(k)}">Proyectar el código</button>` +
   ((ENLACES.api || r) ? `<button class="sec" data-res="${esc(k)}">Ver resultados</button>` : `<span class="btn off">Ver resultados</span>`) +
-  (u ? "" : `<span class="tenue" style="align-self:center">Se activa al pegar los enlaces</span>`) + `</div></li>`).join("");
+  (urlVoto(k) ? "" : `<span class="tenue" style="align-self:center">Se activa al pegar los enlaces</span>`) + `</div>` +
+  (k !== "roles" && propia() ? `<form class="nuevo" data-k="${esc(k)}"><input maxlength="200" placeholder="Nuevo ítem de esta lista" aria-label="Nuevo ítem · ${esc(t)}"><button class="sec">Agregar</button><span class="tenue estado"></span></form>` : "") + `</li>`).join("");
+// PIN: se guarda solo en esta pestaña
+const PINI = document.getElementById("pin");
+try { PINI.value = sessionStorage.getItem("junta-pin") || ""; } catch (e) {}
+PINI.addEventListener("change", () => { try { sessionStorage.setItem("junta-pin", PINI.value); } catch (e) {} });
+document.getElementById("fuente-txt").textContent = propia() ? "Votación en la página de la junta (respaldo: formularios de Google)" : "Votación en los formularios de Google";
+document.querySelectorAll("#ul-votos form.nuevo").forEach(f => f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const i = f.querySelector("input"), st = f.querySelector(".estado"), texto = i.value.trim();
+  if (!texto) return;
+  if (!PINI.value) { st.textContent = "Escriba primero el PIN"; PINI.focus(); return; }
+  st.textContent = "Agregando…";
+  try {
+    const r = await fetch(ENLACES.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "item", lista: f.dataset.k, texto, pin: PINI.value }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error);
+    st.textContent = `Agregado como ${d.letra}`; i.value = ""; i.focus();
+  } catch (err) { st.textContent = "No se agregó: " + err.message; }
+}));
 document.querySelectorAll("#ul-votos [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
 document.querySelectorAll("#ul-votos [data-res]").forEach(x => x.addEventListener("click", () => verResultados(x.dataset.res)));
 
@@ -258,7 +290,7 @@ function verResultados(k) {
   const R = document.getElementById("proy-res"); R.hidden = false; R.innerHTML = "";
   document.getElementById("proy-pie").textContent = k === "roles" ? "Porcentaje de panelistas que marcó cada etapa" : "Calificación de 1 (nada prioritario) a 9 (máxima prioridad) · ordenado por mediana";
   abre();
-  const trae = () => fetch(ENLACES.api + "?lista=" + encodeURIComponent(k)).then(r => r.json()).then(d => pintaRes(d)).catch(() => {
+  const trae = () => fetch(ENLACES.api + "?lista=" + encodeURIComponent(k) + (propia() ? "" : "&fuente=forms"), { cache: "no-store" }).then(r => r.json()).then(d => pintaRes(d)).catch(() => {
     document.getElementById("proy-s").textContent = "No se pudieron leer los resultados; se reintenta en unos segundos";
   });
   clearInterval(sondeo); trae(); sondeo = setInterval(trae, 5000);
