@@ -149,7 +149,8 @@ const ENLACES = {
   panelistas: "https://festinalente-cc.github.io/junta-glp1-oral/",
   votacion: "",
   cierre: "",
-  resultados: ""
+  resultados: "",
+  encuesta: "https://forms.office.com/Pages/ResponsePage.aspx?id=gZqlGKjuMEyUitiCTNwlgFg1mQIc6nxOu-GP0TXG2MVUQ1pVRlFJRDJXR0NNODBFM1lXVlFXOFVUTS4u"
 };
 // Agenda: [inicio, fin, columna, título, presentación del bloque en el sitio de presentaciones (o null), texto del acceso, acciones]
 const AGENDA = [
@@ -175,8 +176,11 @@ const AGENDA = [
 ];
 const PERFILES = ["Medicina general", "Medicina familiar", "Medicina interna", "Endocrinología", "Cardiología", "Nefrología", "Nutrición y dietética", "Enfermería"];
 const LISTAS = ["Medical · Matriz de roles profesionales", "Medical 1 · Puntos donde hoy se pierden oportunidades", "Medical 2 · Factores que más influyen en la decisión de intervenir", "Medical 3 · Incertidumbres clínicas más relevantes", "Medical 4 · Necesidades prioritarias de evidencia y educación médica", "Medical 5 · Ítems divididos, nueva votación", "Acceso 1 · Criterios de elegibilidad e inicio en diabetes tipo 2", "Acceso 2 · Componentes mínimos de la ruta institucional en sobrepeso", "Acceso 3 · Criterios con mayor peso en una eventual decisión institucional sobre el uso de un GLP-1 oral"];
+// Lista que se vota en cada bloque (índice en LISTAS) y listas que se votan en una sola ronda
+const LISTA_BLOQUE = { m02: 0, m06: 1, a02: 6, a03: 7, a06: 8 };
+const UNA_RONDA = [6, 7];
 const LETRAS = "ABCDEFGHIJ".split("");
-const QR = { votacion: ["Formulario de votación", "Abra la cámara de su celular y apunte al código. Tenga a mano su código de panelista."], cierre: ["Formulario de cierre", "Cinco minutos, en la sala. Tenga a mano su código de panelista."], panelistas: ["Sitio de panelistas", "Agenda, reglas de la sesión y los tres formularios."] };
+const QR = { votacion: ["Formulario de votación", "Abra la cámara de su celular y apunte al código. Tenga a mano su código de panelista."], cierre: ["Formulario de cierre", "Cinco minutos, en la sala. Tenga a mano su código de panelista."], panelistas: ["Sitio de panelistas", "Agenda, reglas de la sesión y los tres formularios."] , encuesta: ["Encuesta de satisfacción", "Su opinión es muy importante para nosotros. Escanee el código con la cámara de su celular."]};
 const mins = h => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const esPausa = t => t === "Pausa" || t === "Almuerzo" || t === "Cierre";
@@ -193,10 +197,12 @@ function pintaAhora(i, vivo) {
   const b = AGENDA[i], n = new Date(), m = n.getHours() * 60 + n.getMinutes();
   const pres = b[4] ? `<a class="btn" href="${esc(BASE_PRES + b[4])}/visor.html" target="presentacion">Presentar este bloque · ${esc(b[5])}</a>` : "";
   const acc = b[6].map(a => `<button class="sec" data-qr="${a}">Proyectar el código · ${esc(QR[a][0].toLowerCase())}</button>`).join("");
-  const vot = b[6].includes("votacion") ? `<a class="btn sec" href="#votacion">Escribir los ítems que se votan</a>` : "";
+  const li = LISTA_BLOQUE[(b[4] || "").slice(-3)];
+  const vot = b[6].includes("votacion") ? `<a class="btn sec" href="#votacion" data-lista="${li ?? ""}">Escribir los ítems que se votan</a>` : "";
   document.getElementById("ahora").innerHTML = `<span class="et">${vivo ? "En curso" : (hoy() ? "Bloque elegido" : "Viernes 4 de diciembre de 2026 · Bogotá")}</span><span class="hora">${b[0]} – ${b[1]} · ${mins(b[1]) - mins(b[0])} min</span><h1>${esc(b[3])}</h1>` +
     (vivo ? `<span class="resta">Quedan ${mins(b[1]) - m} minutos de este bloque.</span>` : "") + `<div class="acc">${pres}${vot}${acc}</div>` + (sel !== null && hoy() ? `<div class="acc"><button class="sec" id="volver">Volver al bloque en curso</button></div>` : "");
   document.querySelectorAll("#ahora [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
+  document.querySelectorAll("#ahora [data-lista]").forEach(x => x.addEventListener("click", () => { if (x.dataset.lista !== "") { selL.value = x.dataset.lista; pintaItems(); } }));
   const v = document.getElementById("volver"); if (v) v.addEventListener("click", () => { sel = null; tic(); });
 }
 function tic() {
@@ -227,19 +233,21 @@ const guarda = () => { try { localStorage.setItem("jc2026_items", JSON.stringify
 const selL = document.getElementById("sel-lista");
 selL.innerHTML = LISTAS.map((l, i) => `<option value="${i}">${esc(l)}</option>`).join("");
 function pintaItems() {
+  rondas();
   if (+selL.value === 0) { document.getElementById("items").innerHTML = `<p class="tenue">Esta lista es fija: cada panelista marca, para cada perfil, las etapas en las que debería participar de forma activa (identificación, referencia, inicio, seguimiento o ninguna). No se escriben ítems.</p><p>${PERFILES.map(esc).join(" · ")}</p>`; return; }
   const v = mem[selL.value] || [];
   document.getElementById("items").innerHTML = LETRAS.map((L, i) => `<div class="it"><label for="it-${i}">${L}</label><input type="text" id="it-${i}" value="${esc(v[i] || "")}" placeholder="Ítem ${L}" autocomplete="off"></div>`).join("");
   document.querySelectorAll("#items input").forEach((inp, i) => inp.addEventListener("input", () => { (mem[selL.value] = mem[selL.value] || [])[i] = inp.value; guarda(); }));
 }
 selL.addEventListener("change", pintaItems);
+function rondas() { const una = UNA_RONDA.includes(+selL.value); document.getElementById("btn-r2").hidden = una; document.getElementById("btn-r1").textContent = una ? "Proyectar · ronda única" : "Proyectar · ronda 1"; }
 function proyecta(ronda) {
   const esRoles = +selL.value === 0;
   document.getElementById("proy-ol").hidden = false; document.getElementById("proy-qr").hidden = true;
   document.getElementById("proy-pie").textContent = esRoles ? "Para cada perfil, marque las etapas en las que debería participar de forma activa: identificación, referencia, inicio, seguimiento o ninguna" : "Califique cada letra de 1 (nada prioritario) a 9 (máxima prioridad)";
   const v = esRoles ? PERFILES.map((t, i) => [String(i + 1), t]) : (mem[selL.value] || []).map((t, i) => [LETRAS[i], (t || "").trim()]).filter(x => x[1]);
   document.getElementById("proy-t").textContent = LISTAS[selL.value];
-  document.getElementById("proy-s").textContent = "Ronda " + ronda + (v.length ? "" : " · Aún no hay ítems escritos");
+  document.getElementById("proy-s").textContent = (UNA_RONDA.includes(+selL.value) ? "Ronda única" : "Ronda " + ronda) + (v.length ? "" : " · Aún no hay ítems escritos");
   document.getElementById("proy-ol").innerHTML = v.map(([L, t]) => `<li><b>${L}</b><span>${esc(t)}</span></li>`).join("");
   abre();
 }
@@ -247,7 +255,16 @@ document.getElementById("btn-r1").addEventListener("click", () => proyecta(1));
 document.getElementById("btn-r2").addEventListener("click", () => proyecta(2));
 document.getElementById("proy-x").addEventListener("click", cierra);
 document.addEventListener("keydown", e => { if (e.key === "Escape") cierra(); });
-document.getElementById("btn-limpiar").addEventListener("click", () => { if (+selL.value === 0) return; delete mem[selL.value]; guarda(); pintaItems(); });
+let armado = null;
+const bL = document.getElementById("btn-limpiar");
+bL.addEventListener("click", () => {
+  if (+selL.value === 0) return;
+  const n = (mem[selL.value] || []).filter(t => (t || "").trim()).length;
+  if (!n) return;
+  if (armado === selL.value) { delete mem[selL.value]; guarda(); armado = null; bL.textContent = "Borrar esta lista"; pintaItems(); return; }
+  armado = selL.value; bL.textContent = `¿Borrar los ${n} ítems? Pulse otra vez`;
+  setTimeout(() => { armado = null; bL.textContent = "Borrar esta lista"; }, 4000);
+});
 document.querySelectorAll("#v-votacion [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
 
 // --- recursos
@@ -258,7 +275,8 @@ const REC = [
   ["panelistas", "Sitio de panelistas", "Agenda, reglas y formularios; se puede proyectar su código", "qr"],
   ["votacion", "Formulario de votación", "El que abren los panelistas en su celular", "qr"],
   ["cierre", "Formulario de cierre", "Se llena en la sala al cierre de cada mesa", "qr"],
-  ["resultados", "Resultados de la votación", "Agregado del grupo, para mostrar entre rondas", "enlace"]
+  ["resultados", "Resultados de la votación", "Agregado del grupo, para mostrar entre rondas", "enlace"],
+  ["encuesta", "Encuesta de satisfacción del patrocinador", "Al final de cada mesa, después del formulario de cierre", "qr"]
 ];
 document.getElementById("ul-recursos").innerHTML = REC.map(([k, t, d, tipo]) => {
   const u = ENLACES[k];
