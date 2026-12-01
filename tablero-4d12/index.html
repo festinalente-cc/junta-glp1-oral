@@ -127,7 +127,7 @@ footer a{color:var(--tenue)}
     <ul class="recursos" id="ul-recursos"></ul>
   </section>
 </main>
-<footer><span>Convoca: Asociación Colombiana de Endocrinología, Diabetes y Metabolismo. Diseño, moderación y análisis: Festina Lente Consulting.</span><a href="guion/">Guion</a></footer>
+<footer><span>Convoca: Asociación Colombiana de Endocrinología, Diabetes y Metabolismo. Diseño, moderación y análisis: Festina Lente Consulting.</span><a href="guion/" target="guion" title="Se abre en otra ventana; no se proyecta">Guion</a></footer>
 
 <div class="proy" id="proy" role="dialog" aria-modal="true" aria-label="Pantalla proyectada">
   <h2 id="proy-t"></h2><div class="sub" id="proy-s"></div>
@@ -191,7 +191,7 @@ function pintaAgenda() {
 }
 function pintaAhora(i, vivo) {
   const b = AGENDA[i], n = new Date(), m = n.getHours() * 60 + n.getMinutes();
-  const pres = b[4] ? `<a class="btn" href="${esc(BASE_PRES + b[4])}/visor.html" target="presentacion" rel="noopener">Presentar este bloque · ${esc(b[5])}</a>` : "";
+  const pres = b[4] ? `<a class="btn" href="${esc(BASE_PRES + b[4])}/visor.html" target="presentacion">Presentar este bloque · ${esc(b[5])}</a>` : "";
   const acc = b[6].map(a => `<button class="sec" data-qr="${a}">Proyectar el código · ${esc(QR[a][0].toLowerCase())}</button>`).join("");
   const vot = b[6].includes("votacion") ? `<a class="btn sec" href="#votacion">Escribir los ítems que se votan</a>` : "";
   document.getElementById("ahora").innerHTML = `<span class="et">${vivo ? "En curso" : (hoy() ? "Bloque elegido" : "Viernes 4 de diciembre de 2026 · Bogotá")}</span><span class="hora">${b[0]} – ${b[1]} · ${mins(b[1]) - mins(b[0])} min</span><h1>${esc(b[3])}</h1>` +
@@ -262,7 +262,7 @@ const REC = [
 ];
 document.getElementById("ul-recursos").innerHTML = REC.map(([k, t, d, tipo]) => {
   const u = ENLACES[k];
-  const abrir = u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><strong>${esc(t)}</strong><small>${esc(d)}</small></a>` : `<span class="off"><strong>${esc(t)}</strong><small>${esc(d)} · se activa al publicar el enlace</small></span>`;
+  const abrir = u ? `<a href="${esc(u)}" target="${k.startsWith("presentacion") ? "presentacion" : "_blank"}"${k.startsWith("presentacion") ? "" : ' rel="noopener"'}><strong>${esc(t)}</strong><small>${esc(d)}</small></a>` : `<span class="off"><strong>${esc(t)}</strong><small>${esc(d)} · se activa al publicar el enlace</small></span>`;
   return `<li>${abrir}</li>` + (tipo === "qr" ? `<li><button class="sec" data-qr="${k}" style="width:100%;height:100%;text-align:left"><strong style="display:block">Proyectar el código</strong><small style="font-weight:400">${esc(t)}</small></button></li>` : "");
 }).join("");
 document.querySelectorAll("#ul-recursos [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
