@@ -139,9 +139,10 @@ footer a{color:var(--tenue)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // Enlaces: pegue aquí la dirección de cada recurso. Los que queden vacíos aparecen desactivados.
-// PRESENTACION: dirección del PDF del paquete de diapositivas. Cada bloque abre su diapositiva con #page=N.
+// PRESENTACIONM y PRESENTACIONA: visor del paquete de diapositivas de cada mesa en el sitio de presentaciones. Cada bloque abre su diapositiva (visor.html#N; en un PDF, #page=N).
 const ENLACES = {
-  presentacion: "",
+  presentacionM: "https://carlosestebanbuiles.github.io/presentaciones/junta-consultiva-glp1-oral-medical-2026-12-04/visor.html",
+  presentacionA: "https://carlosestebanbuiles.github.io/presentaciones/junta-consultiva-glp1-oral-acceso-2026-12-04/visor.html",
   evidencia: "https://www.dropbox.com/scl/fo/xrdubgqii839np8m2hsfo/AELSE7jSNBXTRueI9-ynmAc?rlkey=td4v4wwwoe7tkkyxblwvw7tcv&st=2595lqfh&dl=0",
   panelistas: "https://festinalente-cc.github.io/junta-glp1-oral/",
   votacion: "",
@@ -150,27 +151,27 @@ const ENLACES = {
 };
 // Agenda: [inicio, fin, columna, título, [primera diapositiva, última] o null, texto del acceso, acciones]
 const AGENDA = [
-  ["8:00", "9:20", "m", "Bienvenida y bloques 1 y 2: el recorrido y la decisión de intervenir", [39, 49], "Diapositivas 39 a 49", []],
-  ["9:20", "9:35", "m", "Roles profesionales", [50, 55], "Diapositivas 50 a 55", ["votacion"]],
+  ["8:00", "9:20", "m", "Bienvenida y bloques 1 y 2: el recorrido y la decisión de intervenir", [2, 42], "Diapositivas 2 y 3 (apertura) y 32 a 42", []],
+  ["9:20", "9:35", "m", "Roles profesionales", [43, 48], "Diapositivas 43 a 48", ["votacion"]],
   ["9:35", "9:50", "m", "Pausa", null, "", []],
-  ["9:50", "10:35", "m", "Bloques 3 y 4: selección de la intervención y resultados", [56, 57], "Diapositivas 56 y 57", []],
-  ["10:35", "11:00", "m", "Presentación de evidencia", [3, 28], "Sección A · diapositivas 3 a 28", []],
-  ["11:00", "11:30", "m", "Bloque 5: discusión de la evidencia", [59, 59], "Diapositiva 59", []],
-  ["11:30", "12:00", "m", "Bloque 6 y votación de prioridades", [60, 65], "Diapositivas 60 a 65", ["votacion"]],
-  ["12:00", "12:45", "m", "Sesión conjunta de las dos mesas", [66, 67], "Diapositivas 66 y 67", []],
-  ["12:45", "12:55", "m", "Formulario de cierre de la mesa Medical", [78, 78], "Diapositiva 78", ["cierre"]],
+  ["9:50", "10:35", "m", "Bloques 3 y 4: selección de la intervención y resultados", [49, 50], "Diapositivas 49 y 50", []],
+  ["10:35", "11:00", "m", "Presentación de evidencia", [5, 31], "Sección A · diapositivas 5 a 31", []],
+  ["11:00", "11:30", "m", "Bloque 5: discusión de la evidencia", [52, 52], "Diapositiva 52", []],
+  ["11:30", "12:00", "m", "Bloque 6 y votación de prioridades", [53, 58], "Diapositivas 53 a 58", ["votacion"]],
+  ["12:00", "12:45", "m", "Sesión conjunta de las dos mesas", [59, 60], "Diapositivas 59 y 60", []],
+  ["12:45", "12:55", "m", "Formulario de cierre de la mesa Medical y encuesta", [61, 62], "Diapositivas 61 y 62", ["cierre"]],
   ["12:55", "13:45", "m", "Almuerzo", null, "", []],
-  ["13:45", "13:55", "a", "Presentación de evidencia en diabetes tipo 2", [29, 38], "Sección B · diapositivas 29 a 38", []],
-  ["13:55", "15:00", "a", "Diabetes tipo 2: preguntas 1 a 5", [68, 72], "Diapositivas 68 a 72", ["votacion"]],
-  ["15:00", "15:15", "a", "Pausa", null, "", []],
-  ["15:15", "15:50", "a", "Sobrepeso con comorbilidades: preguntas 6 a 8", [73, 74], "Diapositivas 73 y 74", ["votacion"]],
-  ["15:50", "16:00", "a", "Roles profesionales", [75, 75], "Diapositiva 75", []],
-  ["16:00", "16:30", "a", "Financiación y contratación: preguntas 9 y 10", [76, 76], "Diapositiva 76", []],
-  ["16:30", "16:45", "a", "Votación de criterios", [77, 77], "Diapositiva 77", ["votacion"]],
-  ["16:45", "16:55", "a", "Formulario de cierre de la mesa Acceso", [78, 78], "Diapositiva 78", ["cierre"]],
+  ["13:45", "13:55", "a", "Apertura y presentación de evidencia en diabetes tipo 2", [2, 15], "Diapositivas 2 y 3 (apertura) y 5 a 15", []],
+  ["13:55", "14:50", "a", "Diabetes tipo 2: preguntas 1 a 5", [21, 26], "Diapositivas 21 a 26", ["votacion"]],
+  ["14:50", "15:05", "a", "Pausa", null, "", []],
+  ["15:05", "15:40", "a", "Sobrepeso con comorbilidades: preguntas 6 a 8", [27, 28], "Diapositivas 27 y 28", ["votacion"]],
+  ["15:40", "15:50", "a", "Roles profesionales", [29, 29], "Diapositiva 29", []],
+  ["15:50", "16:30", "a", "Financiación y contratación: preguntas 9 y 10", [30, 30], "Diapositiva 30", []],
+  ["16:30", "16:45", "a", "Votación de criterios", [31, 31], "Diapositiva 31", ["votacion"]],
+  ["16:45", "16:55", "a", "Formulario de cierre de la mesa Acceso y encuesta", [32, 33], "Diapositivas 32 y 33", ["cierre"]],
   ["16:55", "17:00", "a", "Cierre", null, "", []]
 ];
-const PERFILES = ["Medicina general", "Medicina familiar", "Medicina interna", "Endocrinología", "Cardiología", "Nefrología"];
+const PERFILES = ["Medicina general", "Medicina familiar", "Medicina interna", "Endocrinología", "Cardiología", "Nefrología", "Nutrición y dietética", "Enfermería"];
 const LISTAS = ["Medical · Matriz de roles profesionales", "Medical 1 · Puntos donde hoy se pierden oportunidades", "Medical 2 · Factores que más influyen en la decisión de intervenir", "Medical 3 · Incertidumbres clínicas más relevantes", "Medical 4 · Necesidades prioritarias de evidencia y educación médica", "Medical 5 · Ítems divididos, nueva votación", "Acceso 1 · Criterios de elegibilidad e inicio en diabetes tipo 2", "Acceso 2 · Componentes mínimos de la ruta institucional en sobrepeso", "Acceso 3 · Criterios con mayor peso en una eventual decisión institucional sobre el uso de un GLP-1 oral"];
 const LETRAS = "ABCDEFGHIJ".split("");
 const QR = { votacion: ["Formulario de votación", "Abra la cámara de su celular y apunte al código. Tenga a mano su código de panelista."], cierre: ["Formulario de cierre", "Cinco minutos, en la sala. Tenga a mano su código de panelista."], panelistas: ["Sitio de panelistas", "Agenda, reglas de la sesión y los tres formularios."] };
@@ -188,7 +189,8 @@ function pintaAgenda() {
 }
 function pintaAhora(i, vivo) {
   const b = AGENDA[i], n = new Date(), m = n.getHours() * 60 + n.getMinutes();
-  const pres = b[4] ? (ENLACES.presentacion ? `<a class="btn" href="${esc(ENLACES.presentacion)}#page=${b[4][0]}" target="presentacion" rel="noopener">Abrir la presentación · ${esc(b[5])}</a>` : `<span class="btn off">Presentación · ${esc(b[5])}</span>`) : "";
+  const PR = b[2] === "a" ? ENLACES.presentacionA : ENLACES.presentacionM;
+  const pres = b[4] ? (PR ? `<a class="btn" href="${esc(PR)}${/visor\.html$/.test(PR) ? "#" : "#page="}${b[4][0]}" target="presentacion" rel="noopener">Abrir la presentación · ${esc(b[5])}</a>` : `<span class="btn off">Presentación · ${esc(b[5])}</span>`) : "";
   const acc = b[6].map(a => `<button class="sec" data-qr="${a}">Proyectar el código · ${esc(QR[a][0].toLowerCase())}</button>`).join("");
   const vot = b[6].includes("votacion") ? `<a class="btn sec" href="#votacion">Escribir los ítems que se votan</a>` : "";
   document.getElementById("ahora").innerHTML = `<span class="et">${vivo ? "En curso" : (hoy() ? "Bloque elegido" : "Viernes 4 de diciembre de 2026 · Bogotá")}</span><span class="hora">${b[0]} – ${b[1]} · ${mins(b[1]) - mins(b[0])} min</span><h1>${esc(b[3])}</h1>` +
@@ -249,7 +251,8 @@ document.querySelectorAll("#v-votacion [data-qr]").forEach(x => x.addEventListen
 
 // --- recursos
 const REC = [
-  ["presentacion", "Presentación de la sesión", "Evidencia para las dos mesas y conducción, en un solo archivo", "enlace"],
+  ["presentacionM", "Presentación de la mesa Medical", "Apertura, evidencia, conducción y encuesta", "enlace"],
+  ["presentacionA", "Presentación de la mesa Acceso", "Apertura, evidencia, conducción y encuesta", "enlace"],
   ["evidencia", "Carpeta de la evidencia", "Artículos de los estudios, índice y mapa de la evidencia", "enlace"],
   ["panelistas", "Sitio de panelistas", "Agenda, reglas y formularios; se puede proyectar su código", "qr"],
   ["votacion", "Formulario de votación", "El que abren los panelistas en su celular", "qr"],
