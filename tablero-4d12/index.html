@@ -98,9 +98,9 @@ input[type=text],select{font:inherit;width:100%;padding:8px 10px;border:1px soli
 .res th:first-child,.res td:first-child{text-align:left}
 .res h3{font-size:clamp(16px,1.8vw,26px);margin:1vh 0 .4vh;color:#f0b35c}
 .pin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
-.pin input,form.nuevo input{font:16px var(--cuerpo);padding:7px 10px;border:1px solid var(--linea);border-radius:6px;background:var(--papel);color:var(--tinta)}
+.pin input,form.nuevo textarea{font:16px var(--cuerpo);padding:7px 10px;border:1px solid var(--linea);border-radius:6px;background:var(--papel);color:var(--tinta)}
 form.nuevo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-form.nuevo input{flex:1;min-width:14em}
+form.nuevo textarea{flex:1;min-width:14em;resize:vertical}
 form.nuevo .estado{font-size:14px}
 footer{max-width:1600px;width:100%;margin:0 auto;padding:10px 24px 18px;font-size:13.5px;color:var(--tenue);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:var(--tenue)}
@@ -123,7 +123,7 @@ footer a{color:var(--tenue)}
 
   <section id="v-votacion" hidden>
     <h1>Votación</h1>
-    <p class="tenue">Una sola ronda por lista, con voto anónimo desde el celular. Escriba cada ítem en la casilla de su lista y pulse «Agregar»: aparece en los celulares en menos de diez segundos, con la letra siguiente. «Ver resultados» los dibuja aquí y se actualiza solo.</p>
+    <p class="tenue">Una sola ronda por lista, con voto anónimo desde el celular. Escriba los ítems en la casilla de su lista, uno por línea (se puede pegar una lista), y pulse «Agregar»: aparece en los celulares en menos de diez segundos, con la letra siguiente. «Ver resultados» los dibuja aquí y se actualiza solo.</p>
     <p class="pin"><label for="pin">PIN para agregar ítems</label> <input id="pin" type="password" inputmode="numeric" autocomplete="off" size="8"> <span class="tenue" id="fuente-txt"></span></p>
     <ul class="votos" id="ul-votos"></ul>
   </section>
@@ -257,7 +257,7 @@ document.getElementById("ul-votos").innerHTML = VOTOS.map(([k, t, u, r]) => `<li
   `<button data-qr="${esc(k)}">Proyectar el código</button>` +
   ((ENLACES.api || r) ? `<button class="sec" data-res="${esc(k)}">Ver resultados</button>` : `<span class="btn off">Ver resultados</span>`) +
   (urlVoto(k) ? "" : `<span class="tenue" style="align-self:center">Se activa al pegar los enlaces</span>`) + `</div>` +
-  (k !== "roles" && propia() ? `<form class="nuevo" data-k="${esc(k)}"><input maxlength="200" placeholder="Nuevo ítem de esta lista" aria-label="Nuevo ítem · ${esc(t)}"><button class="sec">Agregar</button><span class="tenue estado"></span></form>` : "") + `</li>`).join("");
+  (k !== "roles" && propia() ? `<form class="nuevo" data-k="${esc(k)}"><textarea rows="2" placeholder="Nuevo ítem; para varios, uno por línea" aria-label="Nuevos ítems · ${esc(t)}"></textarea><button class="sec">Agregar</button><span class="tenue estado"></span></form>` : "") + `</li>`).join("");
 // PIN: se guarda solo en esta pestaña
 const PINI = document.getElementById("pin");
 try { PINI.value = sessionStorage.getItem("junta-pin") || ""; } catch (e) {}
@@ -265,16 +265,24 @@ PINI.addEventListener("change", () => { try { sessionStorage.setItem("junta-pin"
 document.getElementById("fuente-txt").textContent = propia() ? "Votación en la página de la junta (respaldo: formularios de Google)" : "Votación en los formularios de Google";
 document.querySelectorAll("#ul-votos form.nuevo").forEach(f => f.addEventListener("submit", async e => {
   e.preventDefault();
-  const i = f.querySelector("input"), st = f.querySelector(".estado"), texto = i.value.trim();
-  if (!texto) return;
+  const i = f.querySelector("textarea"), st = f.querySelector(".estado");
+  const lineas = i.value.split(/\n+/).map(x => x.replace(/^\s*([-•*]|\d+[.)]|[A-J][.)])\s+/, "").trim()).filter(Boolean);
+  if (!lineas.length) return;
   if (!PINI.value) { st.textContent = "Escriba primero el PIN"; PINI.focus(); return; }
-  st.textContent = "Agregando…";
-  try {
-    const r = await fetch(ENLACES.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "item", lista: f.dataset.k, texto, pin: PINI.value }) });
-    const d = await r.json();
-    if (!d.ok) throw new Error(d.error);
-    st.textContent = `Agregado como ${d.letra}`; i.value = ""; i.focus();
-  } catch (err) { st.textContent = "No se agregó: " + err.message; }
+  const hechas = [];
+  for (let n = 0; n < lineas.length; n++) {
+    st.textContent = `Agregando ${n + 1} de ${lineas.length}…`;
+    try {
+      const r = await fetch(ENLACES.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "item", lista: f.dataset.k, texto: lineas[n], pin: PINI.value }) });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error);
+      hechas.push(d.letra);
+    } catch (err) {
+      i.value = lineas.slice(n).join("\n");
+      st.textContent = (hechas.length ? `Agregados: ${hechas.join(", ")}. ` : "") + "No se agregó el resto: " + err.message; return;
+    }
+  }
+  st.textContent = hechas.length === 1 ? `Agregado como ${hechas[0]}` : `Agregados: ${hechas.join(", ")}`; i.value = ""; i.focus();
 }));
 document.querySelectorAll("#ul-votos [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
 document.querySelectorAll("#ul-votos [data-res]").forEach(x => x.addEventListener("click", () => verResultados(x.dataset.res)));
