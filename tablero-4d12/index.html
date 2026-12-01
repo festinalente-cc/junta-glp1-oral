@@ -140,6 +140,8 @@ footer a{color:var(--tenue)}
 <script>
 // Enlaces: pegue aquí la dirección de cada recurso. Los que queden vacíos aparecen desactivados.
 // PRESENTACIONM y PRESENTACIONA: visor del paquete de diapositivas de cada mesa en el sitio de presentaciones. Cada bloque abre su diapositiva (visor.html#N; en un PDF, #page=N).
+// Cada bloque de la agenda tiene su propia presentación, con solo sus diapositivas y en el orden en que se proyectan.
+const BASE_PRES = "https://carlosestebanbuiles.github.io/presentaciones/";
 const ENLACES = {
   presentacionM: "https://carlosestebanbuiles.github.io/presentaciones/junta-consultiva-glp1-oral-medical-2026-12-04/visor.html",
   presentacionA: "https://carlosestebanbuiles.github.io/presentaciones/junta-consultiva-glp1-oral-acceso-2026-12-04/visor.html",
@@ -149,26 +151,26 @@ const ENLACES = {
   cierre: "",
   resultados: ""
 };
-// Agenda: [inicio, fin, columna, título, [primera diapositiva, última] o null, texto del acceso, acciones]
+// Agenda: [inicio, fin, columna, título, presentación del bloque en el sitio de presentaciones (o null), texto del acceso, acciones]
 const AGENDA = [
-  ["8:00", "9:20", "m", "Bienvenida y bloques 1 y 2: el recorrido y la decisión de intervenir", [2, 42], "Diapositivas 2 y 3 (apertura) y 32 a 42", []],
-  ["9:20", "9:35", "m", "Roles profesionales", [43, 48], "Diapositivas 43 a 48", ["votacion"]],
+  ["8:00", "9:20", "m", "Bienvenida y bloques 1 y 2: el recorrido y la decisión de intervenir", "junta-glp1-oral-2026-12-04-m01", "12 diapositivas", []],
+  ["9:20", "9:35", "m", "Roles profesionales", "junta-glp1-oral-2026-12-04-m02", "6 diapositivas", ["votacion"]],
   ["9:35", "9:50", "m", "Pausa", null, "", []],
-  ["9:50", "10:35", "m", "Bloques 3 y 4: selección de la intervención y resultados", [49, 50], "Diapositivas 49 y 50", []],
-  ["10:35", "11:00", "m", "Presentación de evidencia", [5, 31], "Sección A · diapositivas 5 a 31", []],
-  ["11:00", "11:30", "m", "Bloque 5: discusión de la evidencia", [52, 52], "Diapositiva 52", []],
-  ["11:30", "12:00", "m", "Bloque 6 y votación de prioridades", [53, 58], "Diapositivas 53 a 58", ["votacion"]],
-  ["12:00", "12:45", "m", "Sesión conjunta de las dos mesas", [59, 60], "Diapositivas 59 y 60", []],
-  ["12:45", "12:55", "m", "Formulario de cierre de la mesa Medical y encuesta", [61, 62], "Diapositivas 61 y 62", ["cierre"]],
+  ["9:50", "10:35", "m", "Bloques 3 y 4: selección de la intervención y resultados", "junta-glp1-oral-2026-12-04-m03", "2 diapositivas", []],
+  ["10:35", "11:00", "m", "Presentación de evidencia", "junta-glp1-oral-2026-12-04-m04", "29 diapositivas", []],
+  ["11:00", "11:30", "m", "Bloque 5: discusión de la evidencia", "junta-glp1-oral-2026-12-04-m05", "2 diapositivas", []],
+  ["11:30", "12:00", "m", "Bloque 6 y votación de prioridades", "junta-glp1-oral-2026-12-04-m06", "6 diapositivas", ["votacion"]],
+  ["12:00", "12:45", "m", "Sesión conjunta de las dos mesas", "junta-glp1-oral-2026-12-04-m07", "5 diapositivas", []],
+  ["12:45", "12:55", "m", "Formulario de cierre de la mesa Medical y encuesta", "junta-glp1-oral-2026-12-04-m08", "2 diapositivas", ["cierre"]],
   ["12:55", "13:45", "m", "Almuerzo", null, "", []],
-  ["13:45", "13:55", "a", "Apertura y presentación de evidencia en diabetes tipo 2", [2, 15], "Diapositivas 2 y 3 (apertura) y 5 a 15", []],
-  ["13:55", "14:50", "a", "Diabetes tipo 2: preguntas 1 a 5", [21, 26], "Diapositivas 21 a 26", ["votacion"]],
+  ["13:45", "13:55", "a", "Apertura de la mesa y presentación de evidencia en diabetes tipo 2", "junta-glp1-oral-2026-12-04-a01", "14 diapositivas", []],
+  ["13:55", "14:50", "a", "Diabetes tipo 2: preguntas 1 a 5", "junta-glp1-oral-2026-12-04-a02", "4 diapositivas", ["votacion"]],
   ["14:50", "15:05", "a", "Pausa", null, "", []],
-  ["15:05", "15:40", "a", "Sobrepeso con comorbilidades: preguntas 6 a 8", [27, 28], "Diapositivas 27 y 28", ["votacion"]],
-  ["15:40", "15:50", "a", "Roles profesionales", [29, 29], "Diapositiva 29", []],
-  ["15:50", "16:30", "a", "Financiación y contratación: preguntas 9 y 10", [30, 30], "Diapositiva 30", []],
-  ["16:30", "16:45", "a", "Votación de criterios", [31, 31], "Diapositiva 31", ["votacion"]],
-  ["16:45", "16:55", "a", "Formulario de cierre de la mesa Acceso y encuesta", [32, 33], "Diapositivas 32 y 33", ["cierre"]],
+  ["15:05", "15:40", "a", "Sobrepeso con comorbilidades: preguntas 6 a 8", "junta-glp1-oral-2026-12-04-a03", "2 diapositivas", ["votacion"]],
+  ["15:40", "15:50", "a", "Roles profesionales", "junta-glp1-oral-2026-12-04-a04", "1 diapositiva", []],
+  ["15:50", "16:30", "a", "Financiación y contratación: preguntas 9 y 10", "junta-glp1-oral-2026-12-04-a05", "1 diapositiva", []],
+  ["16:30", "16:45", "a", "Votación de criterios", "junta-glp1-oral-2026-12-04-a06", "1 diapositiva", ["votacion"]],
+  ["16:45", "16:55", "a", "Formulario de cierre de la mesa Acceso y encuesta", "junta-glp1-oral-2026-12-04-a07", "2 diapositivas", ["cierre"]],
   ["16:55", "17:00", "a", "Cierre", null, "", []]
 ];
 const PERFILES = ["Medicina general", "Medicina familiar", "Medicina interna", "Endocrinología", "Cardiología", "Nefrología", "Nutrición y dietética", "Enfermería"];
@@ -189,8 +191,7 @@ function pintaAgenda() {
 }
 function pintaAhora(i, vivo) {
   const b = AGENDA[i], n = new Date(), m = n.getHours() * 60 + n.getMinutes();
-  const PR = b[2] === "a" ? ENLACES.presentacionA : ENLACES.presentacionM;
-  const pres = b[4] ? (PR ? `<a class="btn" href="${esc(PR)}${/visor\.html$/.test(PR) ? "#" : "#page="}${b[4][0]}" target="presentacion" rel="noopener">Abrir la presentación · ${esc(b[5])}</a>` : `<span class="btn off">Presentación · ${esc(b[5])}</span>`) : "";
+  const pres = b[4] ? `<a class="btn" href="${esc(BASE_PRES + b[4])}/visor.html" target="presentacion" rel="noopener">Presentar este bloque · ${esc(b[5])}</a>` : "";
   const acc = b[6].map(a => `<button class="sec" data-qr="${a}">Proyectar el código · ${esc(QR[a][0].toLowerCase())}</button>`).join("");
   const vot = b[6].includes("votacion") ? `<a class="btn sec" href="#votacion">Escribir los ítems que se votan</a>` : "";
   document.getElementById("ahora").innerHTML = `<span class="et">${vivo ? "En curso" : (hoy() ? "Bloque elegido" : "Viernes 4 de diciembre de 2026 · Bogotá")}</span><span class="hora">${b[0]} – ${b[1]} · ${mins(b[1]) - mins(b[0])} min</span><h1>${esc(b[3])}</h1>` +
