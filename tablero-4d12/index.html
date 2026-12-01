@@ -204,7 +204,7 @@ const propia = () => ENLACES.fuente !== "forms" && ENLACES.votar && ENLACES.api;
 const urlVoto = k => propia() ? ENLACES.votar + "?l=" + ALIAS[k] : VOTO[k][2];
 // Votaciones de cada bloque de la agenda
 const BLOQUE_VOTOS = { m02: ["roles"], m06: ["Medical 1 · Pérdidas de oportunidad", "Medical 2 · Factores de decisión", "Medical 3 · Incertidumbres", "Medical 4 · Necesidades de evidencia"], a02: ["Acceso 1 · Diabetes tipo 2"], a03: ["Acceso 2 · Ruta en sobrepeso"], a06: ["Acceso 3 · Criterios de decisión"] };
-const QR = { votacion: ["Votación", "Abra la cámara de su celular y apunte al código. Su voto es anónimo."], cierre: ["Formulario de cierre", "Cinco minutos, en la sala. Es anónimo: solo pregunta en qué mesa participa."], panelistas: ["Sitio de panelistas", "Agenda, reglas de la sesión y los tres formularios."] , encuesta: ["Encuesta de satisfacción", "Su opinión es muy importante para nosotros. Escanee el código con la cámara de su celular."]};
+const QR = { votacion: ["Votación", "Abra la cámara de su celular y apunte al código. Su voto es anónimo."], cierre: ["Formulario de cierre", "Cinco minutos, en la sala. Le pide su nombre y su mesa."], panelistas: ["Sitio de panelistas", "Agenda, reglas de la sesión y los tres formularios."] , encuesta: ["Encuesta de satisfacción", "Su opinión es muy importante para nosotros. Escanee el código con la cámara de su celular."]};
 const mins = h => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const esPausa = t => t === "Pausa" || t === "Almuerzo" || t === "Cierre";
