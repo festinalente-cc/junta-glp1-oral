@@ -152,7 +152,7 @@ const ENLACES = {
   cierre: "",
   resultados: "",
   // API de resultados: URL de la aplicación web del script de votaciones (termina en /exec)
-  api: "",
+  api: "https://script.google.com/macros/s/AKfycbw9iVPRp0bMcHmq6jgIJzfS8ymo5YtkAJQ4kwCk6YEhNaLVqCcunL1HPHHzgJ-IYqZu/exec",
   encuesta: "https://forms.office.com/Pages/ResponsePage.aspx?id=gZqlGKjuMEyUitiCTNwlgFg1mQIc6nxOu-GP0TXG2MVUQ1pVRlFJRDJXR0NNODBFM1lXVlFXOFVUTS4u"
 };
 // Agenda: [inicio, fin, columna, título, presentación del bloque en el sitio de presentaciones (o null), texto del acceso, acciones]
@@ -179,14 +179,14 @@ const AGENDA = [
 ];
 // Votaciones en Google Forms: pegue «enlace para votar» y «resultados (resumen)» de la pestaña «Votaciones» de la hoja de datos.
 const VOTOS = [
-  ["roles", "Medical · Matriz de roles profesionales", "", ""],
-  ["m1", "Medical 1 · Puntos donde hoy se pierden oportunidades", "", ""],
-  ["m2", "Medical 2 · Factores que más influyen en la decisión de intervenir", "", ""],
-  ["m3", "Medical 3 · Incertidumbres clínicas más relevantes", "", ""],
-  ["m4", "Medical 4 · Necesidades prioritarias de evidencia y educación médica", "", ""],
-  ["a1", "Acceso 1 · Criterios de elegibilidad e inicio en diabetes tipo 2", "", ""],
-  ["a2", "Acceso 2 · Componentes mínimos de la ruta institucional en sobrepeso", "", ""],
-  ["a3", "Acceso 3 · Criterios con mayor peso en una eventual decisión institucional sobre el uso de un GLP-1 oral", "", ""]
+  ["roles", "Medical · Matriz de roles profesionales", "https://docs.google.com/forms/d/e/1FAIpQLSf4e7bqbI4cJ908TERxyQjmu_qkdU9YwZLXgUG0ACmQd82SIQ/viewform", "https://docs.google.com/forms/d/1NKEnGsGcD7gp4Pgr9b4N2QRzUf95peZVm2SnBapTXew/edit#responses"],
+  ["m1", "Medical 1 · Puntos donde hoy se pierden oportunidades", "https://docs.google.com/forms/d/e/1FAIpQLSfrsyqvmxmNBFJ-4o4Gf-SfbQBcuEs_X3OaUyTtGHLW9HUNYw/viewform", "https://docs.google.com/forms/d/1g-1LTS7RiWJAGRgVmqNcH6pspZekJ6DqMvo78om4RdI/edit#responses"],
+  ["m2", "Medical 2 · Factores que más influyen en la decisión de intervenir", "https://docs.google.com/forms/d/e/1FAIpQLScHmf3MJoJ7dPUwsnCOztJWzW9woKJnkn3cgpKl9H9_zQj_sg/viewform", "https://docs.google.com/forms/d/1oStf-O46ianSkWzAfZUH8OYKObBHsBZzqUU5B4ouWQI/edit#responses"],
+  ["m3", "Medical 3 · Incertidumbres clínicas más relevantes", "https://docs.google.com/forms/d/e/1FAIpQLSeEMmRtvuwi3rFWx_DoNorZBha8oD95w_7b8UnaGaELqPWadA/viewform", "https://docs.google.com/forms/d/1UnSD6ptLj_dC0HpscJa0jdo0p2nrcE8fpzRccZLjRZs/edit#responses"],
+  ["m4", "Medical 4 · Necesidades prioritarias de evidencia y educación médica", "https://docs.google.com/forms/d/e/1FAIpQLSdAWbReLB3vfmCt34_-R0cORdt4VZcnqSqt17OI-7F7a4oqTA/viewform", "https://docs.google.com/forms/d/1fn9_Fmvh1AGgoQWZwaqaLro8ModTFh_wnPbH2DwUT8g/edit#responses"],
+  ["a1", "Acceso 1 · Criterios de elegibilidad e inicio en diabetes tipo 2", "https://docs.google.com/forms/d/e/1FAIpQLSf_AuevHGLGPnLChli47D1wj2kW7IvaEP15KFEJEIAPu3iSZw/viewform", "https://docs.google.com/forms/d/1yFKTdo831eE_8H-xEIHGKiGE2EtytLqpgi7WC9GOh-8/edit#responses"],
+  ["a2", "Acceso 2 · Componentes mínimos de la ruta institucional en sobrepeso", "https://docs.google.com/forms/d/e/1FAIpQLSfl_QsSEX38EYYIzQnIUlTzsdoVNFIJ4O4SOEBDm3KfwVGxJg/viewform", "https://docs.google.com/forms/d/16m_kvCUALp0bJ_8SySkluOzoDErwDQ4tpldH5O5pMiw/edit#responses"],
+  ["a3", "Acceso 3 · Criterios con mayor peso en una eventual decisión institucional sobre el uso de un GLP-1 oral", "https://docs.google.com/forms/d/e/1FAIpQLSf3Kwa7Fp793B6yPEQElRkWfUWAEs07lJL4MZ7eNE7hIr7T0w/viewform", "https://docs.google.com/forms/d/1WBtimRTw9OCXOXCKBLYx36sLc_tGGoZPoEBpj3tyFFo/edit#responses"]
 ];
 const VOTO = Object.fromEntries(VOTOS.map(v => [v[0], v]));
 // Votaciones de cada bloque de la agenda
