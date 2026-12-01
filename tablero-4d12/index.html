@@ -84,6 +84,19 @@ input[type=text],select{font:inherit;width:100%;padding:8px 10px;border:1px soli
 .proy .qrc{flex:1;display:flex;align-items:center;justify-content:center;gap:6vw;flex-wrap:wrap}
 .proy .qrc #qr-g{background:#fff;padding:2.2vh;border-radius:12px}
 .proy .qrc p{font-size:clamp(18px,2.2vw,34px);max-width:16em;line-height:1.25;margin:0}
+.proy [hidden]{display:none!important}
+.res{flex:1;display:flex;flex-direction:column;gap:1.4vh;overflow:auto}
+.res .fila-r{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:1.6vw;align-items:center;font-size:clamp(15px,1.75vw,27px);line-height:1.2;border-bottom:1px solid #ffffff1f;padding-bottom:1vh}
+.res .barra-r{display:flex;height:3.2vh;min-height:18px;border-radius:5px;overflow:hidden;background:#ffffff14}
+.res .barra-r i{display:block;height:100%}
+.res .dato{font-variant-numeric:tabular-nums;color:#c2d2e2;white-space:nowrap;font-size:.85em}
+.res .dato b{color:#fff;font-size:1.15em}
+.res .ley{display:flex;gap:2vw;color:#c2d2e2;font-size:clamp(13px,1.3vw,19px)}
+.res .ley span::before{content:"";display:inline-block;width:.9em;height:.9em;border-radius:3px;margin-right:.4em;vertical-align:-.1em;background:var(--c)}
+.res table{border-collapse:collapse;font-size:clamp(14px,1.6vw,24px);width:100%}
+.res th,.res td{padding:.6vh .8vw;border-bottom:1px solid #ffffff1f;text-align:center}
+.res th:first-child,.res td:first-child{text-align:left}
+.res h3{font-size:clamp(16px,1.8vw,26px);margin:1vh 0 .4vh;color:#f0b35c}
 footer{max-width:1600px;width:100%;margin:0 auto;padding:10px 24px 18px;font-size:13.5px;color:var(--tenue);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:var(--tenue)}
 </style>
@@ -119,6 +132,7 @@ footer a{color:var(--tenue)}
 <div class="proy" id="proy" role="dialog" aria-modal="true" aria-label="Pantalla proyectada">
   <h2 id="proy-t"></h2><div class="sub" id="proy-s"></div>
   <ol id="proy-ol"></ol>
+  <div class="res" id="proy-res" hidden></div>
   <div class="qrc" id="proy-qr" hidden><div id="qr-g"></div><p id="qr-txt"></p></div>
   <div class="pie"><span id="proy-pie"></span><button id="proy-x">Cerrar</button></div>
 </div>
@@ -137,6 +151,8 @@ const ENLACES = {
   votacion: "",
   cierre: "",
   resultados: "",
+  // API de resultados: URL de la aplicación web del script de votaciones (termina en /exec)
+  api: "",
   encuesta: "https://forms.office.com/Pages/ResponsePage.aspx?id=gZqlGKjuMEyUitiCTNwlgFg1mQIc6nxOu-GP0TXG2MVUQ1pVRlFJRDJXR0NNODBFM1lXVlFXOFVUTS4u"
 };
 // Agenda: [inicio, fin, columna, título, presentación del bloque en el sitio de presentaciones (o null), texto del acceso, acciones]
@@ -193,10 +209,11 @@ function pintaAhora(i, vivo) {
   const pres = b[4] ? `<a class="btn" href="${esc(BASE_PRES + b[4])}/visor.html" target="presentacion">Presentar este bloque · ${esc(b[5])}</a>` : "";
   const acc = b[6].filter(a => a !== "votacion").map(a => `<button class="sec" data-qr="${a}">Proyectar el código · ${esc(QR[a][0].toLowerCase())}</button>`).join("");
   const vs = BLOQUE_VOTOS[(b[4] || "").slice(-3)] || [];
-  const vot = vs.map(k => `<button class="sec" data-qr="${k}">Código · ${esc(VOTO[k][1].split(" · ")[0])}</button>` + (VOTO[k][3] ? `<a class="btn sec" href="${esc(VOTO[k][3])}" target="presentacion">Resultados · ${esc(VOTO[k][1].split(" · ")[0])}</a>` : `<span class="btn off">Resultados · ${esc(VOTO[k][1].split(" · ")[0])}</span>`)).join("");
+  const vot = vs.map(k => `<button class="sec" data-qr="${k}">Código · ${esc(VOTO[k][1].split(" · ")[0])}</button>` + ((ENLACES.api || VOTO[k][3]) ? `<button class="sec" data-res="${k}">Resultados · ${esc(VOTO[k][1].split(" · ")[0])}</button>` : `<span class="btn off">Resultados · ${esc(VOTO[k][1].split(" · ")[0])}</span>`)).join("");
   document.getElementById("ahora").innerHTML = `<span class="et">${vivo ? "En curso" : (hoy() ? "Bloque elegido" : "Viernes 4 de diciembre de 2026 · Bogotá")}</span><span class="hora">${b[0]} – ${b[1]} · ${mins(b[1]) - mins(b[0])} min</span><h1>${esc(b[3])}</h1>` +
     (vivo ? `<span class="resta">Quedan ${mins(b[1]) - m} minutos de este bloque.</span>` : "") + `<div class="acc">${pres}${vot}${acc}</div>` + (sel !== null && hoy() ? `<div class="acc"><button class="sec" id="volver">Volver al bloque en curso</button></div>` : "");
   document.querySelectorAll("#ahora [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
+  document.querySelectorAll("#ahora [data-res]").forEach(x => x.addEventListener("click", () => verResultados(x.dataset.res)));
   const v = document.getElementById("volver"); if (v) v.addEventListener("click", () => { sel = null; tic(); });
 }
 function tic() {
@@ -211,8 +228,9 @@ function tic() {
 // --- pantalla proyectada: ítems de votación o código QR
 const P = document.getElementById("proy");
 function abre() { P.classList.add("on"); if (P.requestFullscreen) P.requestFullscreen().catch(() => {}); document.getElementById("proy-x").focus(); }
-function cierra() { P.classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+function cierra() { clearInterval(sondeo); document.getElementById("proy-res").hidden = true; P.classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 function proyectaQR(k) {
+  clearInterval(sondeo); document.getElementById("proy-res").hidden = true;
   const vk = VOTO[k], u = vk ? vk[2] : ENLACES[k], t = vk ? vk[1] : QR[k][0], txt = vk ? QR.votacion[1] : QR[k][1];
   document.getElementById("proy-t").textContent = t; document.getElementById("proy-s").textContent = "";
   document.getElementById("proy-ol").hidden = true; document.getElementById("proy-qr").hidden = false;
@@ -224,9 +242,42 @@ function proyectaQR(k) {
 // --- votaciones
 document.getElementById("ul-votos").innerHTML = VOTOS.map(([k, t, u, r]) => `<li><strong>${esc(t)}</strong><div class="acc">` +
   `<button data-qr="${k}">Proyectar el código</button>` +
-  (r ? `<a class="btn sec" href="${esc(r)}" target="presentacion">Ver resultados</a>` : `<span class="btn off">Ver resultados</span>`) +
+  ((ENLACES.api || r) ? `<button class="sec" data-res="${k}">Ver resultados</button>` : `<span class="btn off">Ver resultados</span>`) +
   (u ? "" : `<span class="tenue" style="align-self:center">Se activa al pegar los enlaces</span>`) + `</div></li>`).join("");
 document.querySelectorAll("#ul-votos [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
+document.querySelectorAll("#ul-votos [data-res]").forEach(x => x.addEventListener("click", () => verResultados(x.dataset.res)));
+
+// --- resultados: con la API se dibujan aquí y se actualizan cada 5 segundos; sin ella, se abre el resumen de Google Forms
+let sondeo = null;
+const COL = ["#6b7c8a", "#6b7c8a", "#6b7c8a", "#4e8bc4", "#4e8bc4", "#4e8bc4", "#f0b35c", "#f0b35c", "#f0b35c"];
+function verResultados(k) {
+  if (!ENLACES.api) { window.open(VOTO[k][3], "presentacion"); return; }
+  document.getElementById("proy-t").textContent = VOTO[k][1];
+  document.getElementById("proy-s").textContent = "Resultados del grupo · cargando…";
+  document.getElementById("proy-ol").hidden = true; document.getElementById("proy-qr").hidden = true;
+  const R = document.getElementById("proy-res"); R.hidden = false; R.innerHTML = "";
+  document.getElementById("proy-pie").textContent = k === "roles" ? "Porcentaje de panelistas que marcó cada etapa" : "Calificación de 1 (nada prioritario) a 9 (máxima prioridad) · ordenado por mediana";
+  abre();
+  const trae = () => fetch(ENLACES.api + "?lista=" + encodeURIComponent(k)).then(r => r.json()).then(d => pintaRes(d)).catch(() => {
+    document.getElementById("proy-s").textContent = "No se pudieron leer los resultados; se reintenta en unos segundos";
+  });
+  clearInterval(sondeo); trae(); sondeo = setInterval(trae, 5000);
+}
+function pintaRes(d) {
+  const R = document.getElementById("proy-res");
+  if (d.error) { document.getElementById("proy-s").textContent = d.error; return; }
+  const h = new Date(d.actualizado);
+  document.getElementById("proy-s").textContent = `${d.votos} ${d.votos === 1 ? "voto" : "votos"} · actualizado ${String(h.getHours()).padStart(2, "0")}:${String(h.getMinutes()).padStart(2, "0")}:${String(h.getSeconds()).padStart(2, "0")}`;
+  if (d.grupos) {
+    R.innerHTML = d.grupos.map(g => `<h3>${esc(g.titulo)}</h3><table><tr><th>Perfil</th>${g.columnas.map(c => `<th>${esc(c)}</th>`).join("")}</tr>` +
+      g.filas.map((f, i) => `<tr><td>${esc(f)}</td>${g.cuenta[i].map(n => { const p = d.votos ? Math.round(100 * n / d.votos) : 0; return `<td style="background:rgba(240,179,92,${(p / 100 * 0.85).toFixed(2)})">${p} %</td>`; }).join("")}</tr>`).join("") + "</table>").join("");
+    return;
+  }
+  const its = d.items.slice().sort((a, b) => (b.mediana ?? -1) - (a.mediana ?? -1) || (b.p_7a9 ?? -1) - (a.p_7a9 ?? -1));
+  R.innerHTML = `<div class="ley"><span style="--c:#6b7c8a">1 a 3</span><span style="--c:#4e8bc4">4 a 6</span><span style="--c:#f0b35c">7 a 9</span></div>` +
+    its.map(x => `<div class="fila-r"><span>${esc(x.item)}</span><div class="barra-r">${x.n ? x.distribucion.map((c, i) => c ? `<i style="width:${100 * c / x.n}%;background:${COL[i]}" title="${i + 1}: ${c}"></i>` : "").join("") : ""}</div>` +
+      `<span class="dato">${x.n ? `Mediana <b>${String(x.mediana).replace(".", ",")}</b> · 7 a 9: ${x.p_7a9} % · 1 a 3: ${x.p_1a3} %` : "Sin votos"}</span></div>`).join("");
+}
 document.getElementById("proy-x").addEventListener("click", cierra);
 document.addEventListener("keydown", e => { if (e.key === "Escape") cierra(); });
 
