@@ -63,6 +63,9 @@ h2{font-family:var(--display);font-size:18px;margin:0 0 10px;color:var(--marino)
 .it{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;margin-bottom:6px}
 .it label{font-family:var(--display);font-weight:700;color:var(--azul);font-size:18px;text-align:center}
 input[type=text],select{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--linea);border-radius:4px;background:var(--fondo);color:var(--tinta)}
+.votos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));list-style:none;padding:0;margin:14px 0 0}
+.votos li{background:var(--papel);border:1px solid var(--linea);border-radius:8px;padding:14px 16px}
+.votos li strong{display:block;color:var(--marino);margin-bottom:8px}
 .recursos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));list-style:none;padding:0;margin:0}
 .recursos li>*{display:block;height:100%;background:var(--papel);border:1px solid var(--linea);border-radius:6px;padding:14px 16px;text-decoration:none;color:var(--tinta)}
 .recursos strong{color:var(--azul);display:block}
@@ -102,24 +105,8 @@ footer a{color:var(--tenue)}
 
   <section id="v-votacion" hidden>
     <h1>Votación</h1>
-    <p class="tenue">Los ítems salen de la discusión. Se escriben aquí, uno por letra, y se proyectan para calificarlos de 1 a 9 desde el celular.</p>
-    <div class="dos">
-      <div class="panel">
-        <label for="sel-lista" class="tenue">Lista que se vota</label>
-        <select id="sel-lista"></select>
-        <div id="items" style="margin-top:12px"></div>
-        <div class="acc">
-          <button id="btn-r1">Proyectar · ronda 1</button>
-          <button id="btn-r2">Proyectar · ronda 2</button>
-          <button class="sec" id="btn-limpiar">Borrar esta lista</button>
-        </div>
-      </div>
-      <div class="panel">
-        <strong>Código para votar</strong>
-        <p class="tenue">Los panelistas lo leen con la cámara del celular.</p>
-        <div class="acc"><button data-qr="votacion">Proyectar el código de votación</button></div>
-      </div>
-    </div>
+    <p class="tenue">Una sola ronda por lista, con voto anónimo desde el celular (Google Forms). Los ítems se escriben en la hoja de datos y aparecen solos en el formulario en menos de dos minutos. «Ver resultados» abre el resumen en la ventana de presentaciones; para verlo hay que tener abierta la cuenta de Google dueña de los formularios.</p>
+    <ul class="votos" id="ul-votos"></ul>
   </section>
 
   <section id="v-recursos" hidden>
@@ -174,13 +161,21 @@ const AGENDA = [
   ["16:45", "16:55", "a", "Formulario de cierre de la mesa Acceso y encuesta", "junta-glp1-oral-2026-12-04-a07", "2 diapositivas", ["cierre"]],
   ["16:55", "17:00", "a", "Cierre", null, "", []]
 ];
-const PERFILES = ["Medicina general", "Medicina familiar", "Medicina interna", "Endocrinología", "Cardiología", "Nefrología", "Nutrición y dietética", "Enfermería"];
-const LISTAS = ["Medical · Matriz de roles profesionales", "Medical 1 · Puntos donde hoy se pierden oportunidades", "Medical 2 · Factores que más influyen en la decisión de intervenir", "Medical 3 · Incertidumbres clínicas más relevantes", "Medical 4 · Necesidades prioritarias de evidencia y educación médica", "Medical 5 · Ítems divididos, nueva votación", "Acceso 1 · Criterios de elegibilidad e inicio en diabetes tipo 2", "Acceso 2 · Componentes mínimos de la ruta institucional en sobrepeso", "Acceso 3 · Criterios con mayor peso en una eventual decisión institucional sobre el uso de un GLP-1 oral"];
-// Lista que se vota en cada bloque (índice en LISTAS) y listas que se votan en una sola ronda
-const LISTA_BLOQUE = { m02: 0, m06: 1, a02: 6, a03: 7, a06: 8 };
-const UNA_RONDA = [6, 7];
-const LETRAS = "ABCDEFGHIJ".split("");
-const QR = { votacion: ["Formulario de votación", "Abra la cámara de su celular y apunte al código. Tenga a mano su código de panelista."], cierre: ["Formulario de cierre", "Cinco minutos, en la sala. Tenga a mano su código de panelista."], panelistas: ["Sitio de panelistas", "Agenda, reglas de la sesión y los tres formularios."] , encuesta: ["Encuesta de satisfacción", "Su opinión es muy importante para nosotros. Escanee el código con la cámara de su celular."]};
+// Votaciones en Google Forms: pegue «enlace para votar» y «resultados (resumen)» de la pestaña «Votaciones» de la hoja de datos.
+const VOTOS = [
+  ["roles", "Medical · Matriz de roles profesionales", "", ""],
+  ["m1", "Medical 1 · Puntos donde hoy se pierden oportunidades", "", ""],
+  ["m2", "Medical 2 · Factores que más influyen en la decisión de intervenir", "", ""],
+  ["m3", "Medical 3 · Incertidumbres clínicas más relevantes", "", ""],
+  ["m4", "Medical 4 · Necesidades prioritarias de evidencia y educación médica", "", ""],
+  ["a1", "Acceso 1 · Criterios de elegibilidad e inicio en diabetes tipo 2", "", ""],
+  ["a2", "Acceso 2 · Componentes mínimos de la ruta institucional en sobrepeso", "", ""],
+  ["a3", "Acceso 3 · Criterios con mayor peso en una eventual decisión institucional sobre el uso de un GLP-1 oral", "", ""]
+];
+const VOTO = Object.fromEntries(VOTOS.map(v => [v[0], v]));
+// Votaciones de cada bloque de la agenda
+const BLOQUE_VOTOS = { m02: ["roles"], m06: ["m1", "m2", "m3", "m4"], a02: ["a1"], a03: ["a2"], a06: ["a3"] };
+const QR = { votacion: ["Votación", "Abra la cámara de su celular y apunte al código. Su voto es anónimo."], cierre: ["Formulario de cierre", "Cinco minutos, en la sala. Tenga a mano su código de panelista."], panelistas: ["Sitio de panelistas", "Agenda, reglas de la sesión y los tres formularios."] , encuesta: ["Encuesta de satisfacción", "Su opinión es muy importante para nosotros. Escanee el código con la cámara de su celular."]};
 const mins = h => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const esPausa = t => t === "Pausa" || t === "Almuerzo" || t === "Cierre";
@@ -196,13 +191,12 @@ function pintaAgenda() {
 function pintaAhora(i, vivo) {
   const b = AGENDA[i], n = new Date(), m = n.getHours() * 60 + n.getMinutes();
   const pres = b[4] ? `<a class="btn" href="${esc(BASE_PRES + b[4])}/visor.html" target="presentacion">Presentar este bloque · ${esc(b[5])}</a>` : "";
-  const acc = b[6].map(a => `<button class="sec" data-qr="${a}">Proyectar el código · ${esc(QR[a][0].toLowerCase())}</button>`).join("");
-  const li = LISTA_BLOQUE[(b[4] || "").slice(-3)];
-  const vot = b[6].includes("votacion") ? `<a class="btn sec" href="#votacion" data-lista="${li ?? ""}">Escribir los ítems que se votan</a>` : "";
+  const acc = b[6].filter(a => a !== "votacion").map(a => `<button class="sec" data-qr="${a}">Proyectar el código · ${esc(QR[a][0].toLowerCase())}</button>`).join("");
+  const vs = BLOQUE_VOTOS[(b[4] || "").slice(-3)] || [];
+  const vot = vs.map(k => `<button class="sec" data-qr="${k}">Código · ${esc(VOTO[k][1].split(" · ")[0])}</button>` + (VOTO[k][3] ? `<a class="btn sec" href="${esc(VOTO[k][3])}" target="presentacion">Resultados · ${esc(VOTO[k][1].split(" · ")[0])}</a>` : `<span class="btn off">Resultados · ${esc(VOTO[k][1].split(" · ")[0])}</span>`)).join("");
   document.getElementById("ahora").innerHTML = `<span class="et">${vivo ? "En curso" : (hoy() ? "Bloque elegido" : "Viernes 4 de diciembre de 2026 · Bogotá")}</span><span class="hora">${b[0]} – ${b[1]} · ${mins(b[1]) - mins(b[0])} min</span><h1>${esc(b[3])}</h1>` +
     (vivo ? `<span class="resta">Quedan ${mins(b[1]) - m} minutos de este bloque.</span>` : "") + `<div class="acc">${pres}${vot}${acc}</div>` + (sel !== null && hoy() ? `<div class="acc"><button class="sec" id="volver">Volver al bloque en curso</button></div>` : "");
   document.querySelectorAll("#ahora [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
-  document.querySelectorAll("#ahora [data-lista]").forEach(x => x.addEventListener("click", () => { if (x.dataset.lista !== "") { selL.value = x.dataset.lista; pintaItems(); } }));
   const v = document.getElementById("volver"); if (v) v.addEventListener("click", () => { sel = null; tic(); });
 }
 function tic() {
@@ -219,7 +213,7 @@ const P = document.getElementById("proy");
 function abre() { P.classList.add("on"); if (P.requestFullscreen) P.requestFullscreen().catch(() => {}); document.getElementById("proy-x").focus(); }
 function cierra() { P.classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 function proyectaQR(k) {
-  const u = ENLACES[k], [t, txt] = QR[k];
+  const vk = VOTO[k], u = vk ? vk[2] : ENLACES[k], t = vk ? vk[1] : QR[k][0], txt = vk ? QR.votacion[1] : QR[k][1];
   document.getElementById("proy-t").textContent = t; document.getElementById("proy-s").textContent = "";
   document.getElementById("proy-ol").hidden = true; document.getElementById("proy-qr").hidden = false;
   const g = document.getElementById("qr-g"); g.innerHTML = "";
@@ -227,45 +221,14 @@ function proyectaQR(k) {
   else { g.innerHTML = '<div style="width:40vh;height:40vh;display:flex;align-items:center;justify-content:center;color:#5a6b78;text-align:center;padding:2vh">El código aparece cuando el formulario esté publicado</div>'; document.getElementById("qr-txt").textContent = txt; document.getElementById("proy-pie").textContent = ""; }
   abre();
 }
-let mem = {};
-try { mem = JSON.parse(localStorage.getItem("jc2026_items") || "{}"); } catch (e) { mem = {}; }
-const guarda = () => { try { localStorage.setItem("jc2026_items", JSON.stringify(mem)); } catch (e) {} };
-const selL = document.getElementById("sel-lista");
-selL.innerHTML = LISTAS.map((l, i) => `<option value="${i}">${esc(l)}</option>`).join("");
-function pintaItems() {
-  rondas();
-  if (+selL.value === 0) { document.getElementById("items").innerHTML = `<p class="tenue">Esta lista es fija: cada panelista marca, para cada perfil, las etapas en las que debería participar de forma activa (identificación, referencia, inicio, seguimiento o ninguna). No se escriben ítems.</p><p>${PERFILES.map(esc).join(" · ")}</p>`; return; }
-  const v = mem[selL.value] || [];
-  document.getElementById("items").innerHTML = LETRAS.map((L, i) => `<div class="it"><label for="it-${i}">${L}</label><input type="text" id="it-${i}" value="${esc(v[i] || "")}" placeholder="Ítem ${L}" autocomplete="off"></div>`).join("");
-  document.querySelectorAll("#items input").forEach((inp, i) => inp.addEventListener("input", () => { (mem[selL.value] = mem[selL.value] || [])[i] = inp.value; guarda(); }));
-}
-selL.addEventListener("change", pintaItems);
-function rondas() { const una = UNA_RONDA.includes(+selL.value); document.getElementById("btn-r2").hidden = una; document.getElementById("btn-r1").textContent = una ? "Proyectar · ronda única" : "Proyectar · ronda 1"; }
-function proyecta(ronda) {
-  const esRoles = +selL.value === 0;
-  document.getElementById("proy-ol").hidden = false; document.getElementById("proy-qr").hidden = true;
-  document.getElementById("proy-pie").textContent = esRoles ? "Para cada perfil, marque las etapas en las que debería participar de forma activa: identificación, referencia, inicio, seguimiento o ninguna" : "Califique cada letra de 1 (nada prioritario) a 9 (máxima prioridad)";
-  const v = esRoles ? PERFILES.map((t, i) => [String(i + 1), t]) : (mem[selL.value] || []).map((t, i) => [LETRAS[i], (t || "").trim()]).filter(x => x[1]);
-  document.getElementById("proy-t").textContent = LISTAS[selL.value];
-  document.getElementById("proy-s").textContent = (UNA_RONDA.includes(+selL.value) ? "Ronda única" : "Ronda " + ronda) + (v.length ? "" : " · Aún no hay ítems escritos");
-  document.getElementById("proy-ol").innerHTML = v.map(([L, t]) => `<li><b>${L}</b><span>${esc(t)}</span></li>`).join("");
-  abre();
-}
-document.getElementById("btn-r1").addEventListener("click", () => proyecta(1));
-document.getElementById("btn-r2").addEventListener("click", () => proyecta(2));
+// --- votaciones
+document.getElementById("ul-votos").innerHTML = VOTOS.map(([k, t, u, r]) => `<li><strong>${esc(t)}</strong><div class="acc">` +
+  `<button data-qr="${k}">Proyectar el código</button>` +
+  (r ? `<a class="btn sec" href="${esc(r)}" target="presentacion">Ver resultados</a>` : `<span class="btn off">Ver resultados</span>`) +
+  (u ? "" : `<span class="tenue" style="align-self:center">Se activa al pegar los enlaces</span>`) + `</div></li>`).join("");
+document.querySelectorAll("#ul-votos [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
 document.getElementById("proy-x").addEventListener("click", cierra);
 document.addEventListener("keydown", e => { if (e.key === "Escape") cierra(); });
-let armado = null;
-const bL = document.getElementById("btn-limpiar");
-bL.addEventListener("click", () => {
-  if (+selL.value === 0) return;
-  const n = (mem[selL.value] || []).filter(t => (t || "").trim()).length;
-  if (!n) return;
-  if (armado === selL.value) { delete mem[selL.value]; guarda(); armado = null; bL.textContent = "Borrar esta lista"; pintaItems(); return; }
-  armado = selL.value; bL.textContent = `¿Borrar los ${n} ítems? Pulse otra vez`;
-  setTimeout(() => { armado = null; bL.textContent = "Borrar esta lista"; }, 4000);
-});
-document.querySelectorAll("#v-votacion [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
 
 // --- recursos
 const REC = [
@@ -273,9 +236,7 @@ const REC = [
   ["presentacionA", "Presentación de la mesa Acceso", "Apertura, evidencia, conducción y encuesta", "enlace"],
   ["evidencia", "Carpeta de la evidencia", "Artículos de los estudios, índice y mapa de la evidencia", "enlace"],
   ["panelistas", "Sitio de panelistas", "Agenda, reglas y formularios; se puede proyectar su código", "qr"],
-  ["votacion", "Formulario de votación", "El que abren los panelistas en su celular", "qr"],
   ["cierre", "Formulario de cierre", "Se llena en la sala al cierre de cada mesa", "qr"],
-  ["resultados", "Resultados de la votación", "Agregado del grupo, para mostrar entre rondas", "enlace"],
   ["encuesta", "Encuesta de satisfacción del patrocinador", "Al final de cada mesa, después del formulario de cierre", "qr"]
 ];
 document.getElementById("ul-recursos").innerHTML = REC.map(([k, t, d, tipo]) => {
@@ -292,7 +253,7 @@ function vista() {
   document.querySelectorAll(".cinta nav a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
 window.addEventListener("hashchange", vista);
-pintaAgenda(); pintaItems(); vista(); tic(); setInterval(tic, 20000);
+pintaAgenda(); vista(); tic(); setInterval(tic, 20000);
 </script>
 </body>
 </html>

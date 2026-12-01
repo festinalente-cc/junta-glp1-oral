@@ -109,7 +109,7 @@ details.plegable[open]>summary{margin-bottom:12px}
     <p class="eyebrow">Para panelistas</p>
     <h1>Lo que necesita antes y durante la sesión</h1>
     <p class="lead">Una junta de carácter consultivo, técnico y no promocional, convocada por la Asociación Colombiana de Endocrinología, Diabetes y Metabolismo. Nos interesa conocer cómo toma decisiones actualmente y qué información, evidencia o recursos considera relevantes para la toma de decisiones.</p>
-    <div class="codigo" aria-label="Su código"><p><strong>Tenga a mano su código de panelista.</strong> Está en su invitación (por ejemplo, M03 o A05) y se lo pedimos en cada formulario. Con él reunimos sus respuestas sin guardar su nombre junto a ellas.</p></div>
+    <div class="codigo" aria-label="Su código"><p><strong>Tenga a mano su código de panelista.</strong> Está en su invitación (por ejemplo, M03 o A05) y se lo pedimos en el formulario previo y en el de cierre. Con él reunimos sus respuestas sin guardar su nombre junto a ellas. Las votaciones en la sala son anónimas y no lo piden.</p></div>
     <p class="quien"><strong>De quién hablamos.</strong> En esta junta hablamos de la persona adulta con sobrepeso (índice de masa corporal de 25 a 29,9) y al menos una comorbilidad asociada, entre ellas la diabetes tipo 2. Es una definición de trabajo para esta sesión; no es una indicación. No le enviamos datos ni lecturas antes de la sesión: nos interesa su razonamiento tal como es hoy.</p>
   </section>
 
@@ -117,7 +117,7 @@ details.plegable[open]>summary{margin-bottom:12px}
     <h2 id="t-pasos">Tres cosas le pedimos</h2>
     <ol class="pasos">
       <li class="paso"><span class="n">1 · Antes del 3 de diciembre</span><h3>Autorización y formulario previo</h3><p>Confirma su participación, declara sus intereses y responde desde su práctica. Entre 15 y 20 minutos.</p><span class="cuando">Se cierra el jueves 3 de diciembre al mediodía.</span><a class="btn" data-enlace="previo" href="#">Abrir el formulario previo</a></li>
-      <li class="paso"><span class="n">2 · En la sala</span><h3>Votación</h3><p>Califica desde su celular los ítems que salen de la discusión. Dos rondas por lista.</p><span class="cuando">El moderador indica cuándo.</span><a class="btn" data-enlace="votacion" href="#">Abrir la votación</a></li>
+      <li class="paso"><span class="n">2 · En la sala</span><h3>Votación</h3><p>Califica desde su celular los ítems que salen de la discusión, una vez por lista. El voto es anónimo.</p><span class="cuando">Con el código que se proyecta en la sala, cuando el moderador lo indique.</span></li>
       <li class="paso"><span class="n">3 · Al cierre de su mesa</span><h3>Formulario de cierre</h3><p>Cinco minutos para indicar si sus consideraciones iniciales se modificaron, se reforzaron o permanecieron iguales, y qué preguntas quedaron sin responder.</p><span class="cuando">Se llena en la sala.</span><a class="btn" data-enlace="posterior" href="#">Abrir el formulario de cierre</a></li>
     </ol>
   </section>
@@ -178,16 +178,16 @@ details.plegable[open]>summary{margin-bottom:12px}
         <div class="extremos"><span>Nada prioritario</span><span>Máxima prioridad</span></div>
       </div>
       <div class="tarjeta">
-        <h3>Dos rondas</h3>
+        <h3>Una sola ronda</h3>
         <ul>
-          <li>En la primera vota sin ver lo que votaron los demás.</li>
+          <li>Se vota después de la discusión, sin ver lo que votaron los demás.</li>
           <li>Se muestra el resultado del grupo, sin nombres, y se conversa sobre las diferencias.</li>
-          <li>La segunda ronda no busca alcanzar consenso. Puede mantener o modificar su calificación después de escuchar las diferentes perspectivas; las divergencias se conservan como parte del resultado.</li>
+          <li>No se busca consenso: las divergencias se conservan como parte del resultado.</li>
         </ul>
       </div>
       <div class="tarjeta">
         <h3>En la pantalla y en su celular</h3>
-        <p>Los ítems aparecen en la pantalla con una letra, de la A a la J. En su celular califica cada letra. Si una letra no está en la pantalla, la deja en blanco.</p>
+        <p>Los ítems aparecen en su celular con una letra, de la A a la J. Puede dejar en blanco el que no quiera calificar. En la matriz de roles marca, para cada perfil, las etapas en las que debería participar.</p>
       </div>
     </div>
   </details>
@@ -195,7 +195,7 @@ details.plegable[open]>summary{margin-bottom:12px}
 <footer>Convoca: Asociación Colombiana de Endocrinología, Diabetes y Metabolismo. Diseño, moderación y análisis: Festina Lente Consulting. <span id="contacto"></span></footer>
 <script>
 // Enlaces de Kobo: pegue aquí la dirección de cada formulario cuando esté desplegado.
-const ENLACES = { previo: "", votacion: "", posterior: "" };
+const ENLACES = { previo: "", posterior: "" };
 const CONTACTO = ""; // por ejemplo: "Dudas: nombre@dominio.co"
 document.querySelectorAll("[data-enlace]").forEach(a => {
   const u = ENLACES[a.dataset.enlace];
