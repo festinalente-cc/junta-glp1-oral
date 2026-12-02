@@ -166,13 +166,13 @@ const ENLACES = {
 };
 // Agenda: [inicio, fin, columna, título, presentación del bloque en el sitio de presentaciones (o null), texto del acceso, acciones]
 const AGENDA = [
-  ["8:00", "9:20", "m", "Bienvenida y bloques 1 y 2: el recorrido y la decisión de intervenir", "junta-glp1-oral-2026-12-04-m01", "12 diapositivas", []],
+  ["8:00", "9:20", "m", "Bienvenida, bloques 1 y 2 y votaciones 1 y 2: el recorrido y la decisión de intervenir", "junta-glp1-oral-2026-12-04-m01", "15 diapositivas", ["votacion"]],
   ["9:20", "9:35", "m", "Roles profesionales", "junta-glp1-oral-2026-12-04-m02", "6 diapositivas", ["votacion"]],
   ["9:35", "9:50", "m", "Pausa", null, "", []],
   ["9:50", "10:35", "m", "Bloques 3 y 4: selección de la intervención y resultados", "junta-glp1-oral-2026-12-04-m03", "2 diapositivas", []],
   ["10:35", "11:00", "m", "Presentación de evidencia", "junta-glp1-oral-2026-12-04-m04", "29 diapositivas", []],
-  ["11:00", "11:30", "m", "Bloque 5: discusión de la evidencia", "junta-glp1-oral-2026-12-04-m05", "2 diapositivas", []],
-  ["11:30", "12:00", "m", "Bloque 6 y votación de prioridades", "junta-glp1-oral-2026-12-04-m06", "6 diapositivas", ["votacion"]],
+  ["11:00", "11:30", "m", "Bloque 5: discusión de la evidencia y votación 3", "junta-glp1-oral-2026-12-04-m05", "3 diapositivas", ["votacion"]],
+  ["11:30", "12:00", "m", "Bloque 6 y votación 4", "junta-glp1-oral-2026-12-04-m06", "2 diapositivas", ["votacion"]],
   ["12:00", "12:45", "m", "Sesión conjunta de las dos mesas", "junta-glp1-oral-2026-12-04-m07", "5 diapositivas", []],
   ["12:45", "12:55", "m", "Formulario de cierre de la mesa Medical y encuesta", "junta-glp1-oral-2026-12-04-m08", "2 diapositivas", ["cierre"]],
   ["12:55", "13:45", "m", "Almuerzo", null, "", []],
@@ -203,7 +203,7 @@ const ALIAS = { "roles": "roles", "Medical 1 · Pérdidas de oportunidad": "m1",
 const propia = () => ENLACES.fuente !== "forms" && ENLACES.votar && ENLACES.api;
 const urlVoto = k => propia() ? ENLACES.votar + "?l=" + ALIAS[k] : VOTO[k][2];
 // Votaciones de cada bloque de la agenda
-const BLOQUE_VOTOS = { m02: ["roles"], m06: ["Medical 1 · Pérdidas de oportunidad", "Medical 2 · Factores de decisión", "Medical 3 · Incertidumbres", "Medical 4 · Necesidades de evidencia"], a02: ["Acceso 1 · Diabetes tipo 2"], a03: ["Acceso 2 · Ruta en sobrepeso"], a06: ["Acceso 3 · Criterios de decisión"] };
+const BLOQUE_VOTOS = { m02: ["roles"], m01: ["Medical 1 · Pérdidas de oportunidad", "Medical 2 · Factores de decisión"], m05: ["Medical 3 · Incertidumbres"], m06: ["Medical 4 · Necesidades de evidencia"], a02: ["Acceso 1 · Diabetes tipo 2"], a03: ["Acceso 2 · Ruta en sobrepeso"], a06: ["Acceso 3 · Criterios de decisión"] };
 const QR = { votacion: ["Votación", "Abra la cámara de su celular y apunte al código. Su voto es anónimo."], cierre: ["Formulario de cierre", "Cinco minutos, en la sala. Le pide su nombre y su mesa."], panelistas: ["Sitio de panelistas", "Agenda, reglas de la sesión y los tres formularios."] , encuesta: ["Encuesta de satisfacción", "Su opinión es muy importante para nosotros. Escanee el código con la cámara de su celular."]};
 const mins = h => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
