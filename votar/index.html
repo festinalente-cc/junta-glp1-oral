@@ -52,6 +52,10 @@ label.com{display:block;font-weight:600;margin:16px 0 6px}
 .gracias{text-align:center;padding:40px 8px}
 .gracias h2{font-family:var(--display);color:var(--marino);font-size:26px;margin:0 0 10px}
 .gracias button{font:600 15px var(--cuerpo);background:none;border:1px solid var(--linea);color:var(--azul);border-radius:8px;padding:10px 16px;margin-top:16px;cursor:pointer}
+h2.g{font-family:var(--display);font-size:18px;color:var(--marino);margin:20px 0 8px}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu a{display:block;background:var(--papel);border:1px solid var(--linea);border-left:5px solid var(--azul);border-radius:10px;padding:14px 16px;color:var(--tinta);text-decoration:none;font-weight:600}
+.menu a:active{background:var(--bruma)}
 .error{color:var(--alerta);font-size:14px;margin-top:8px}
 </style>
 </head>
@@ -161,13 +165,19 @@ btn.addEventListener("click", async () => {
     if (!d.ok) throw new Error(d.error || "No se registró");
     clearInterval(sondeo); if (almacen) almacen.setItem(claveEnviado, "1");
     barra.hidden = true;
-    main.innerHTML = `<div class="gracias"><h2>Gracias, su voto quedó registrado</h2><p>Los resultados se verán en la pantalla de la sala.</p><button type="button" id="otra">Cambiar mi voto</button></div>`;
+    main.innerHTML = `<div class="gracias"><h2>Gracias, su voto quedó registrado</h2><p>Los resultados se verán en la pantalla de la sala.</p><button type="button" id="otra">Cambiar mi voto</button><p><a href="./">Ver todas las votaciones</a></p></div>`;
     document.getElementById("otra").onclick = () => { firma = ""; resp = {}; cargar(); sondeo = setInterval(cargar, 8000); };
   } catch (e) { err.textContent = "No se pudo enviar (" + e.message + "). Intente de nuevo."; err.hidden = false; }
   enviando = false; btn.textContent = "Enviar"; cuenta();
 });
 
-if (!lista) main.innerHTML = `<p class="aviso">Este enlace no corresponde a una votación. Escanee el código que se proyecta en la sala.</p>`;
+if (!lista) {
+  // Página general: el panelista elige la votación que el moderador anunció
+  const grupo = (t, ks) => `<h2 class="g">${t}</h2><div class="menu">` + ks.map(k => `<a href="?l=${k}">${esc(k === "roles" ? "Matriz de roles profesionales" : LISTAS[k])}</a>`).join("") + `</div>`;
+  document.getElementById("titulo").textContent = "Votaciones de la junta";
+  main.innerHTML = `<div class="ayuda">Elija la votación que el moderador anunció. El voto es anónimo y se hace una sola vez por lista.</div>` +
+    grupo("Mesa Medical", ["roles", "m1", "m2", "m3", "m4"]) + grupo("Mesa Acceso", ["a1", "a2", "a3"]);
+}
 else {
   cargar(); sondeo = setInterval(cargar, 8000);
 }
