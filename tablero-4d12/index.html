@@ -99,6 +99,10 @@ input[type=text],select{font:inherit;width:100%;padding:8px 10px;border:1px soli
 .res h3{font-size:clamp(16px,1.8vw,26px);margin:1vh 0 .4vh;color:#f0b35c}
 .pin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
 .pin input,form.nuevo textarea{font:16px var(--cuerpo);padding:7px 10px;border:1px solid var(--linea);border-radius:6px;background:var(--papel);color:var(--tinta)}
+.resumen-g{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin-bottom:10px}
+.proy .caja-r h3{margin:0 0 6px;font-size:22px}.proy .caja-r ol{margin:0;padding-left:1.4em;display:block}.proy .caja-r li{display:list-item;font-size:21px;line-height:1.3;margin:3px 0;padding:0;border:0;grid-template-columns:none}.proy .caja-r li::before{content:none}.proy .caja-r li small{display:block;opacity:.75;font-size:17px}
+.proy .resumen-g + h3, .proy .res h3 + table{margin-top:6px}
+.proy .resumen-g ~ table th,.proy .resumen-g ~ table td{font-size:17px;padding:3px 8px}.proy .resumen-g ~ h3{font-size:20px;margin:8px 0 2px}
 form.nuevo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 form.nuevo textarea{flex:1;min-width:14em;resize:vertical}
 form.nuevo .estado{font-size:14px}
@@ -124,6 +128,7 @@ footer a{color:var(--tenue)}
   <section id="v-votacion" hidden>
     <h1>Votación</h1>
     <p class="tenue">Una sola ronda por lista, con voto anónimo desde el celular. Escriba los ítems en la casilla de su lista, uno por línea (se puede pegar una lista), y pulse «Agregar»: aparece en los celulares en menos de diez segundos, con la letra siguiente. «Ver resultados» los dibuja aquí y se actualiza solo.</p>
+    <p><button id="btn-resumen">Proyectar el resumen de Medical</button> <span class="tenue">Tres primeros ítems de cada lista y matriz de roles, para el bloque puente (12:09) y para roles en Acceso (15:40).</span></p>
     <p class="pin"><label for="pin">PIN para agregar ítems</label> <input id="pin" type="password" inputmode="numeric" autocomplete="off" size="8"> <span class="tenue" id="fuente-txt"></span></p>
     <ul class="votos" id="ul-votos"></ul>
   </section>
@@ -168,8 +173,8 @@ const ENLACES = {
 const AGENDA = [
   ["8:00", "9:20", "m", "Bienvenida, bloques 1 y 2 y votaciones 1 y 2: el recorrido y la decisión de intervenir", "junta-glp1-oral-2026-12-04-m01", "15 diapositivas", ["votacion"]],
   ["9:20", "9:35", "m", "Roles profesionales", "junta-glp1-oral-2026-12-04-m02", "6 diapositivas", ["votacion"]],
-  ["9:35", "9:50", "m", "Pausa", null, "", []],
-  ["9:50", "10:35", "m", "Bloques 3 y 4: selección de la intervención y resultados", "junta-glp1-oral-2026-12-04-m03", "2 diapositivas", []],
+  ["9:35", "10:20", "m", "Bloques 3 y 4: selección de la intervención y resultados", "junta-glp1-oral-2026-12-04-m03", "2 diapositivas", []],
+  ["10:20", "10:35", "m", "Pausa", null, "", []],
   ["10:35", "11:00", "m", "Presentación de evidencia", "junta-glp1-oral-2026-12-04-m04", "29 diapositivas", []],
   ["11:00", "11:30", "m", "Bloque 5: discusión de la evidencia y votación 3", "junta-glp1-oral-2026-12-04-m05", "3 diapositivas", ["votacion"]],
   ["11:30", "12:00", "m", "Bloque 6 y votación 4", "junta-glp1-oral-2026-12-04-m06", "2 diapositivas", ["votacion"]],
@@ -178,8 +183,8 @@ const AGENDA = [
   ["12:55", "13:45", "m", "Almuerzo", null, "", []],
   ["13:45", "13:55", "a", "Apertura de la mesa y presentación de evidencia en diabetes tipo 2", "junta-glp1-oral-2026-12-04-a01", "14 diapositivas", []],
   ["13:55", "14:50", "a", "Diabetes tipo 2: preguntas 1 a 5", "junta-glp1-oral-2026-12-04-a02", "4 diapositivas", ["votacion"]],
-  ["14:50", "15:05", "a", "Pausa", null, "", []],
-  ["15:05", "15:40", "a", "Sobrepeso con comorbilidades: preguntas 6 a 8", "junta-glp1-oral-2026-12-04-a03", "2 diapositivas", ["votacion"]],
+  ["14:50", "15:25", "a", "Sobrepeso con comorbilidades: preguntas 6 a 8", "junta-glp1-oral-2026-12-04-a03", "2 diapositivas", ["votacion"]],
+  ["15:25", "15:40", "a", "Pausa", null, "", []],
   ["15:40", "15:50", "a", "Roles profesionales", "junta-glp1-oral-2026-12-04-a04", "1 diapositiva", []],
   ["15:50", "16:30", "a", "Financiación y contratación: preguntas 9 y 10", "junta-glp1-oral-2026-12-04-a05", "1 diapositiva", []],
   ["16:30", "16:45", "a", "Votación de criterios", "junta-glp1-oral-2026-12-04-a06", "1 diapositiva", ["votacion"]],
@@ -303,6 +308,29 @@ function verResultados(k) {
   });
   clearInterval(sondeo); trae(); sondeo = setInterval(trae, 5000);
 }
+// Resumen de la mañana: los tres primeros ítems de cada lista de Medical y la matriz de roles, para el bloque puente y la mesa Acceso
+const LISTAS_MED = ["Medical 1 · Pérdidas de oportunidad", "Medical 2 · Factores de decisión", "Medical 3 · Incertidumbres", "Medical 4 · Necesidades de evidencia"];
+const orden = its => its.filter(x => x.n).sort((a, b) => (b.mediana ?? -1) - (a.mediana ?? -1) || (b.p_7a9 ?? -1) - (a.p_7a9 ?? -1));
+function verResumen() {
+  if (!ENLACES.api) return;
+  document.getElementById("proy-t").textContent = "Lo que la mesa Medical priorizó";
+  document.getElementById("proy-s").textContent = "Resultados de las votaciones de la mañana · cargando…";
+  document.getElementById("proy-ol").hidden = true; document.getElementById("proy-qr").hidden = true;
+  const R = document.getElementById("proy-res"); R.hidden = false; R.innerHTML = "";
+  document.getElementById("proy-pie").textContent = "Tres primeros ítems de cada lista, por mediana (1 a 9) · matriz: porcentaje de panelistas que marcó cada etapa";
+  abre();
+  const trae = () => Promise.all(LISTAS_MED.concat("roles").map(k => fetch(ENLACES.api + "?lista=" + encodeURIComponent(k), { cache: "no-store" }).then(r => r.json())))
+    .then(ds => {
+      const roles = ds.pop();
+      document.getElementById("proy-s").textContent = "Una sola ronda · " + ds.map((d, i) => `Medical ${i + 1}: ${d.votos || 0}`).join(" · ") + ` · roles: ${roles.votos || 0} votos`;
+      R.innerHTML = '<div class="resumen-g">' + ds.map(d => `<div class="caja-r"><h3>${esc(d.titulo || "")}</h3><ol>` +
+        (orden(d.items || []).slice(0, 3).map(x => `<li><span>${esc(x.item)}</span><small>Mediana ${String(x.mediana).replace(".", ",")} · 7 a 9: ${x.p_7a9} %</small></li>`).join("") || "<li><small>Sin votos todavía</small></li>") + "</ol></div>").join("") + "</div>" +
+        (roles.grupos ? roles.grupos.map(g => `<h3>Matriz de roles · ${esc(g.titulo)}</h3><table><tr><th>Perfil</th>${g.columnas.map(c => `<th>${esc(c)}</th>`).join("")}</tr>` +
+          g.filas.map((f, i) => `<tr><td>${esc(f)}</td>${g.cuenta[i].map(n => { const p = roles.votos ? Math.round(100 * n / roles.votos) : 0; return `<td style="background:rgba(240,179,92,${(p / 100 * 0.85).toFixed(2)})">${p} %</td>`; }).join("")}</tr>`).join("") + "</table>").join("") : "");
+    }).catch(() => { document.getElementById("proy-s").textContent = "No se pudieron leer los resultados; se reintenta en unos segundos"; });
+  clearInterval(sondeo); trae(); sondeo = setInterval(trae, 10000);
+}
+
 function pintaRes(d) {
   const R = document.getElementById("proy-res");
   if (d.error) { document.getElementById("proy-s").textContent = d.error; return; }
@@ -338,7 +366,9 @@ document.getElementById("ul-recursos").innerHTML = REC.map(([k, t, d, tipo]) => 
 document.querySelectorAll("#ul-recursos [data-qr]").forEach(x => x.addEventListener("click", () => proyectaQR(x.dataset.qr)));
 
 // --- vistas
+document.getElementById("btn-resumen").addEventListener("click", verResumen);
 function vista() {
+  if (location.hash === "#resumen") { history.replaceState(null, "", "#votacion"); vista(); verResumen(); return; }
   const v = ["agenda", "votacion", "recursos"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "agenda";
   ["agenda", "votacion", "recursos"].forEach(k => { document.getElementById("v-" + k).hidden = k !== v; });
   document.querySelectorAll(".cinta nav a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
