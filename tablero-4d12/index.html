@@ -108,12 +108,23 @@ form.nuevo textarea{flex:1;min-width:14em;resize:vertical}
 form.nuevo .estado{font-size:14px}
 footer{max-width:1600px;width:100%;margin:0 auto;padding:10px 24px 18px;font-size:13.5px;color:var(--tenue);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:var(--tenue)}
+.tbar{max-width:1600px;margin:0 auto;padding:8px 24px 10px}
+.tb-pista{position:relative;height:34px;margin-top:16px;border-radius:6px;background:#e8eef3}
+.tb-s{position:absolute;top:0;bottom:0;border-right:2px solid #fff;opacity:.55}
+.tb-m{background:#18649d}.tb-a{background:#123651}.tb-p{background:#4e8bc4}.tb-pausa{background:#c9d5df}
+.tb-s.tb-pas{opacity:.25}.tb-s.tb-on{opacity:1;box-shadow:inset 0 0 0 3px #e0902a}
+.tb-h{position:absolute;top:-17px;transform:translateX(-50%);font:600 12px var(--cuerpo,Arial);color:#5a6b78;font-style:normal}
+.tb-ya{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#e0902a;border-radius:2px;box-shadow:0 0 0 2px #fff}
+.tb-txt{margin-top:8px;font-size:16px;line-height:1.35}.tb-txt b{font-family:var(--display,Arial)}.tb-q{color:#5a6b78}
+.tb-paso{display:block;margin-top:2px}.tb-paso a{color:inherit}
+@media print{.tbar{display:none}}
 </style>
 </head>
 <body>
 <div class="cinta"><div class="in"><b>Junta consultiva · Sobrepeso y comorbilidades</b>
   <nav aria-label="Vistas"><a href="#agenda" data-v="agenda">Agenda</a><a href="#votacion" data-v="votacion">Votación</a><a href="#recursos" data-v="recursos">Recursos</a></nav>
   <span id="reloj" aria-live="off">--:--</span></div></div>
+<div class="tbar" id="tbar" aria-label="Barra de tiempo de la jornada"></div>
 <main>
   <section id="v-agenda">
     <div class="sala">
@@ -150,6 +161,34 @@ footer a{color:var(--tenue)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+// Barra de tiempo de la jornada (8:00 a 17:00): dónde deberíamos ir según la hora.
+// Para probar otro momento: agregue ?hora=10:05 a la dirección (simula el viernes 4 de diciembre a esa hora).
+const SIM = new URLSearchParams(location.search).get("hora");
+function relojJunta() {
+  if (SIM && /^\d{1,2}:\d{2}$/.test(SIM)) { const [h, m] = SIM.split(":").map(Number); return { hoy: true, m: h * 60 + m, txt: SIM.padStart(5, "0") }; }
+  const n = new Date();
+  return { hoy: n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() === 4, m: n.getHours() * 60 + n.getMinutes(),
+           txt: String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0") };
+}
+const TB_INI = 8 * 60, TB_FIN = 17 * 60, tbPct = m => (100 * (Math.min(Math.max(m, TB_INI), TB_FIN) - TB_INI) / (TB_FIN - TB_INI)).toFixed(2) + "%";
+const hhmm = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+// segs: [{d, h, t, tipo: "m" | "a" | "p" | "pausa"}]
+function pintaBarra(el, segs) {
+  el.innerHTML = `<div class="tb-pista">` + segs.map(s => `<span class="tb-s tb-${s.tipo}" style="left:${tbPct(s.d)};width:calc(${tbPct(s.h)} - ${tbPct(s.d)})" title="${hhmm(s.d)} – ${hhmm(s.h)} · ${s.t.replace(/"/g, "&quot;")}"></span>`).join("") +
+    [8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(h => `<i class="tb-h" style="left:${tbPct(h * 60)}">${h}</i>`).join("") +
+    `<b class="tb-ya" hidden></b></div><div class="tb-txt"></div>`;
+}
+function tbActualiza(el, segs, extra) {
+  const r = relojJunta(), ya = el.querySelector(".tb-ya"), tx = el.querySelector(".tb-txt");
+  el.querySelectorAll(".tb-s").forEach((s, i) => { s.classList.toggle("tb-on", r.hoy && r.m >= segs[i].d && r.m < segs[i].h); s.classList.toggle("tb-pas", r.hoy && r.m >= segs[i].h); });
+  if (!r.hoy) { ya.hidden = true; tx.innerHTML = "La barra marca la hora el viernes 4 de diciembre. Para probarla, agregue <code>?hora=10:05</code> a la dirección."; return; }
+  ya.hidden = false; ya.style.left = tbPct(r.m);
+  const s = segs.find(x => r.m >= x.d && r.m < x.h);
+  if (r.m < TB_INI) tx.innerHTML = `<b>${r.txt}</b> · La jornada empieza a las 8:00 (faltan ${TB_INI - r.m} min).`;
+  else if (!s) tx.innerHTML = `<b>${r.txt}</b> · Fuera de la agenda.`;
+  else tx.innerHTML = `<b>${r.txt}</b> · Deberíamos ir en: <b>${s.t}</b> <span class="tb-q">(hasta las ${hhmm(s.h)}; quedan ${s.h - r.m} min)</span>` + (extra ? extra(r) : "");
+}
+
 // Enlaces: pegue aquí la dirección de cada recurso. Los que queden vacíos aparecen desactivados.
 // PRESENTACIONM y PRESENTACIONA: visor del paquete de diapositivas de cada mesa en el sitio de presentaciones. Cada bloque abre su diapositiva (visor.html#N; en un PDF, #page=N).
 // Cada bloque de la agenda tiene su propia presentación, con solo sus diapositivas y en el orden en que se proyectan.
@@ -215,15 +254,17 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const esPausa = t => t === "Pausa" || t === "Almuerzo" || t === "Cierre";
 let sel = null; // bloque elegido a mano; si es null, manda el reloj
 
-function hoy() { const n = new Date(); return n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() === 4; }
-function enCurso() { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return hoy() ? AGENDA.findIndex(b => m >= mins(b[0]) && m < mins(b[1])) : -1; }
+const SEGS = AGENDA.map(b => ({ d: mins(b[0]), h: mins(b[1]), t: b[3], tipo: esPausa(b[3]) ? "pausa" : (/^Sesión conjunta/.test(b[3]) ? "p" : b[2]) }));
+const TBAR = document.getElementById("tbar"); pintaBarra(TBAR, SEGS);
+function hoy() { return relojJunta().hoy; }
+function enCurso() { const m = relojJunta().m; return hoy() ? AGENDA.findIndex(b => m >= mins(b[0]) && m < mins(b[1])) : -1; }
 function pintaAgenda() {
   for (const k of ["m", "a"]) document.getElementById("col-" + k).innerHTML = AGENDA.map((b, i) => b[2] !== k ? "" :
     `<button class="fila${esPausa(b[3]) ? " pausa" : ""}" data-i="${i}"><span class="h">${b[0]} – ${b[1]}</span><span class="t">${esc(b[3])}</span><span class="d">${esc(b[5])}</span></button>`).join("");
   document.querySelectorAll(".fila").forEach(f => f.addEventListener("click", () => { sel = +f.dataset.i; tic(); }));
 }
 function pintaAhora(i, vivo) {
-  const b = AGENDA[i], n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+  const b = AGENDA[i], m = relojJunta().m;
   const pres = b[4] ? `<a class="btn" href="${esc(BASE_PRES + b[4])}/visor.html" target="presentacion">Presentar este bloque · ${esc(b[5])}</a>` : "";
   const acc = b[6].filter(a => a !== "votacion").map(a => `<button class="sec" data-qr="${a}">Proyectar el código · ${esc(QR[a][0].toLowerCase())}</button>`).join("");
   const vs = BLOQUE_VOTOS[(b[4] || "").slice(-3)] || [];
@@ -235,8 +276,9 @@ function pintaAhora(i, vivo) {
   const v = document.getElementById("volver"); if (v) v.addEventListener("click", () => { sel = null; tic(); });
 }
 function tic() {
-  const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), c = enCurso();
-  document.getElementById("reloj").textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+  const rj = relojJunta(), m = rj.m, c = enCurso();
+  document.getElementById("reloj").textContent = rj.txt;
+  tbActualiza(TBAR, SEGS);
   const i = sel !== null ? sel : (c >= 0 ? c : 0);
   document.querySelectorAll(".fila").forEach(f => { const k = +f.dataset.i;
     f.classList.toggle("ahora-f", k === c); f.classList.toggle("sel", k === i && k !== c); f.classList.toggle("pasado", hoy() && m >= mins(AGENDA[k][1])); });
