@@ -206,6 +206,7 @@ const ENLACES = {
   // Votación propia (página de la junta). fuente: "propia" o "forms" (respaldo: los formularios de Google)
   votar: "https://festinalente-cc.github.io/junta-glp1-oral/votar/",
   fuente: "propia",
+  fichas: "https://claude.ai/artifact/2s8AcUTCzC1ipzaJNtoX6o",
   encuesta: "https://forms.office.com/Pages/ResponsePage.aspx?id=gZqlGKjuMEyUitiCTNwlgFg1mQIc6nxOu-GP0TXG2MVUQ1pVRlFJRDJXR0NNODBFM1lXVlFXOFVUTS4u"
 };
 // Agenda: [inicio, fin, columna, título, presentación del bloque en el sitio de presentaciones (o null), texto del acceso, acciones]
@@ -395,6 +396,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") cierra(); })
 const REC = [
   ["presentacionM", "Presentación de la mesa Medical", "Apertura, evidencia, conducción y encuesta", "enlace"],
   ["presentacionA", "Presentación de la mesa Acceso", "Apertura, evidencia, conducción y encuesta", "enlace"],
+  ["fichas", "Fichas de los estudios, con consulta", "Para el equipo y los moderadores: diseño, población, resultados y seguridad; pregunta a Claude con cita de la fuente. Requiere cuenta de Claude", "enlace"],
   ["evidencia", "Carpeta de la evidencia", "Artículos de los estudios, índice y mapa de la evidencia", "enlace"],
   ["panelistas", "Sitio de panelistas", "Agenda, reglas y formularios; se puede proyectar su código", "qr"],
   ["cierre", "Formulario de cierre", "Se llena en la sala al cierre de cada mesa", "qr"],
